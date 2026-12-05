@@ -1,6 +1,5 @@
 // Point to your live Render API (or https://api.kivuruge.co.tz once CNAME propagates)
-const API_BASE = "https://kivuruge-db.onrender.com";
-
+const API_BASE = "https://api.kivuruge.co.tz";
 let authToken = localStorage.getItem("kivuruge_token") || "";
 let currentHandle = localStorage.getItem("kivuruge_handle") || "";
 let selectedStyleId = null;
