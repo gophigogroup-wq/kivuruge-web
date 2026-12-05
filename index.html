@@ -59,6 +59,7 @@
       <span class="bg-amber-500 text-zinc-950 px-3 py-1 rounded-full font-extrabold">+ Create Style</span>
     </button>
     <button onclick="openModal('walletModal')" class="flex flex-col items-center justify-center text-zinc-300">
+    <button onclick="openChatDrawer()" class="nav-btn">💬 Chat</button>
       <span>💰 Wallet & Payouts</span>
     </button>
   </footer>
@@ -167,6 +168,39 @@
     </div>
   </div>
 
-  <script src="/app.js"></script>
+  <div id="chatDrawer" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:999; flex-direction:column; max-width:480px; margin:0 auto;">
+  <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 16px; background:#161616; border-bottom:1px solid #2a2a2a;">
+    <strong style="color:#ff7a3d;">💬 Kivuruge Live Chat</strong>
+    <button onclick="closeChatDrawer()" style="background:none; border:none; color:#aaa; font-size:20px; cursor:pointer;">✕</button>
+  </div>
+
+  <div id="chatMessages" style="flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px;"></div>
+
+  <!-- Quick Emoji Bar -->
+  <div style="display:flex; gap:8px; padding:8px 12px; background:#121212; overflow-x:auto; border-top:1px solid #222;">
+    <button type="button" onclick="insertChatEmoji('🔥')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">🔥</button>
+    <button type="button" onclick="insertChatEmoji('😂')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">😂</button>
+    <button type="button" onclick="insertChatEmoji('💃')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">💃</button>
+    <button type="button" onclick="insertChatEmoji('🕺')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">🕺</button>
+    <button type="button" onclick="insertChatEmoji('👏')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">👏</button>
+    <button type="button" onclick="insertChatEmoji('🙌')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">🙌</button>
+    <button type="button" onclick="insertChatEmoji('❤️')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">❤️</button>
+    <button type="button" onclick="insertChatEmoji('💯')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">💯</button>
+    <button type="button" onclick="insertChatEmoji('👑')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">👑</button>
+  </div>
+
+  <!-- Input + 30-Word Counter -->
+  <div style="padding:10px 12px; background:#161616; border-top:1px solid #2a2a2a;">
+    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+      <span style="color:#888;">Max 30 words • Emojis allowed</span>
+      <span id="chatWordCounter" style="color:#4ade80;">0 / 30 words</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <input id="chatInput" type="text" oninput="updateChatWordCount()" onkeydown="if(event.key==='Enter')sendChatMessage()" placeholder="Say something (max 30 words)..." style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid #333; background:#0d0d0d; color:#fff;" />
+      <button id="chatSendBtn" onclick="sendChatMessage()" style="padding:10px 16px; border-radius:10px; border:none; background:#ff7a3d; color:#111; font-weight:700; cursor:pointer;">Send</button>
+    </div>
+  </div>
+</div>
+<script src="/app.js"></script>
 </body>
 </html>
