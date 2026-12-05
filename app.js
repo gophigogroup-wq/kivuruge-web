@@ -1,4 +1,178 @@
+const API_BASE = "https://api.kivuruge.co.tz";
+let authMode = "login";
+let currentCategory = "all";
 let chatPollTimer = null;
+
+function getToken() {
+  return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
+}
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = "flex";
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = "none";
+}
+
+function switchAuthMode(mode) {
+  authMode = mode;
+  const regFields = document.getElementById("registerFields");
+  if (regFields) regFields.style.display = mode === "register" ? "block" : "none";
+}
+
+async function submitAuth() {
+  const phone = (document.getElementById("authPhone")?.value || "").trim();
+  const password = (document.getElementById("authPassword")?.value || "").trim();
+  const handle = (document.getElementById("authHandle")?.value || "").trim();
+  const fullName = (document.getElementById("authFullName")?.value || "").trim();
+  const msgEl = document.getElementById("authMsg");
+
+  const endpoint = authMode === "register" ? "/v1/auth/register" : "/v1/auth/login";
+  const body = authMode === "register"
+    ? { phone_number: phone, password, handle, full_name: fullName }
+    : { phone_number: phone, password };
+
+  try {
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (msgEl) msgEl.textContent = data.detail || "Authentication failed";
+      return;
+    }
+    const token = data.access_token || data.token;
+    if (token) localStorage.setItem("kivuruge_token", token);
+    closeModal("authModal");
+    updateUserHeader();
+    loadStyles();
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "Network error. Try again.";
+  }
+}
+
+async function updateUserHeader() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const res = await fetch(`${API_BASE}/v1/wallet/balance`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const coinEl = document.getElementById("coinBalance");
+    if (coinEl) coinEl.textContent = `${data.user_coins ?? 0} Coins`;
+    const joinBtn = document.getElementById("joinBtn");
+    if (joinBtn) joinBtn.textContent = "Account";
+  } catch (e) {}
+}
+
+async function loadStyles(category = currentCategory) {
+  currentCategory = category;
+  const feed = document.getElementById("stylesFeed");
+  if (!feed) return;
+  try {
+    const url = category && category !== "all"
+      ? `${API_BASE}/v1/styles?category=${encodeURIComponent(category)}`
+      : `${API_BASE}/v1/styles`;
+    const res = await fetch(url);
+    if (!res.ok) {
+      feed.innerHTML = `<p style="text-align:center;color:#888;">Could not load styles yet.</p>`;
+      return;
+    }
+    const styles = await res.json();
+    if (!styles.length) {
+      feed.innerHTML = `<p style="text-align:center;color:#888;margin-top:40px;">No styles yet. Tap + Create Style to upload the first one!</p>`;
+      return;
+    }
+    feed.innerHTML = styles.map(s => `
+      <div style="background:#18181b;border:1px solid #27272a;border-radius:16px;padding:14px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:#fff;">${s.title}</strong>
+          <span style="font-size:12px;color:#f59e0b;">${s.price_coins || 10} Coins</span>
+        </div>
+        ${s.preview_video_url ? `<video src="${s.preview_video_url}" controls playsinline style="width:100%;border-radius:12px;max-height:360px;background:#000;"></video>` : ""}
+        <div style="font-size:12px;color:#a1a1aa;margin-top:8px;">${s.category || "style"} • ${s.copy_count || 0} copies</div>
+      </div>
+    `).join("");
+  } catch (e) {
+    feed.innerHTML = `<p style="text-align:center;color:#888;">Connecting to Kivuruge...</p>`;
+  }
+}
+
+async function publishNewStyle() {
+  const token = getToken();
+  if (!token) {
+    openModal("authModal");
+    return;
+  }
+  const title = (document.getElementById("styleTitleInput")?.value || "").trim();
+  const category = document.getElementById("styleCategoryInput")?.value || "dance";
+  const fileInput = document.getElementById("styleVideoInput");
+  const msgEl = document.getElementById("studioMsg");
+  const file = fileInput?.files?.[0];
+
+  if (!title || !file) {
+    if (msgEl) msgEl.textContent = "Please add a title and choose a video.";
+    return;
+  }
+
+  try {
+    if (msgEl) msgEl.textContent = "Uploading video...";
+    const form = new FormData();
+    form.append("title", title);
+    form.append("category", category);
+    form.append("file", file);
+
+    const res = await fetch(`${API_BASE}/v1/styles`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}` },
+      body: form
+    });
+    if (res.ok) {
+      if (msgEl) msgEl.textContent = "Published!";
+      closeModal("studioModal");
+      loadStyles();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      if (msgEl) msgEl.textContent = err.detail || "Upload failed.";
+    }
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "Upload error.";
+  }
+}
+
+async function topUpWallet() {
+  const token = getToken();
+  if (!token) {
+    openModal("authModal");
+    return;
+  }
+  const amount = Number(document.getElementById("topupAmountInput")?.value || 500);
+  const phone = (document.getElementById("topupPhoneInput")?.value || "").trim();
+  const msgEl = document.getElementById("walletMsg");
+
+  try {
+    if (msgEl) msgEl.textContent = "Sending USSD prompt to your phone...";
+    const res = await fetch(`${API_BASE}/v1/wallet/topup`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ amount_tzs: amount, phone_number: phone })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (msgEl) msgEl.textContent = data.message || (res.ok ? "Check your phone to enter PIN." : "Top-up failed.");
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "Network error.";
+  }
+}
 
 function countWords(text) {
   const cleaned = text.trim().replace(/\s+/g, " ");
@@ -55,9 +229,10 @@ async function sendChatMessage() {
   const words = countWords(input.value);
   if (words === 0 || words > 30) return;
 
-  const token = localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
+  const token = getToken();
   if (!token) {
-    alert("Please click Join first to chat!");
+    closeChatDrawer();
+    openModal("authModal");
     return;
   }
 
@@ -93,3 +268,8 @@ function closeChatDrawer() {
   document.getElementById("chatDrawer").style.display = "none";
   if (chatPollTimer) clearInterval(chatPollTimer);
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateUserHeader();
+  loadStyles();
+});
