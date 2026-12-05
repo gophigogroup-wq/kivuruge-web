@@ -60,7 +60,7 @@ async function updateUserHeader() {
   const token = getToken();
   if (!token) return;
   try {
-    const res = await fetch(`${API_BASE}/v1/wallet/balance`, {
+    const res = await fetch(`${API_BASE}/v1/wallet/balances`, {
       headers: { "Authorization": `Bearer ${token}` }
     });
     if (!res.ok) return;
@@ -78,14 +78,15 @@ async function loadStyles(category = currentCategory) {
   if (!feed) return;
   try {
     const url = category && category !== "all"
-      ? `${API_BASE}/v1/styles?category=${encodeURIComponent(category)}`
-      : `${API_BASE}/v1/styles`;
+      ? `${API_BASE}/v1/styles/feed?category=${encodeURIComponent(category)}`
+      : `${API_BASE}/v1/styles/feed`;
     const res = await fetch(url);
     if (!res.ok) {
       feed.innerHTML = `<p style="text-align:center;color:#888;">Could not load styles yet.</p>`;
       return;
     }
-    const styles = await res.json();
+    const data = await res.json();
+    const styles = Array.isArray(data) ? data : (data.items || []);
     if (!styles.length) {
       feed.innerHTML = `<p style="text-align:center;color:#888;margin-top:40px;">No styles yet. Tap + Create Style to upload the first one!</p>`;
       return;
@@ -93,8 +94,11 @@ async function loadStyles(category = currentCategory) {
     feed.innerHTML = styles.map(s => `
       <div style="background:#18181b;border:1px solid #27272a;border-radius:16px;padding:14px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="color:#fff;">${s.title}</strong>
-          <span style="font-size:12px;color:#f59e0b;">${s.price_coins || 10} Coins</span>
+          <div>
+            <strong style="color:#fff;">${s.title}</strong>
+            <div style="font-size:11px;color:#a1a1aa;">@${s.creator_handle || "creator"}</div>
+          </div>
+          <span style="font-size:12px;color:#f59e0b;font-weight:700;">${s.coin_price || 15} Coins</span>
         </div>
         ${s.preview_video_url ? `<video src="${s.preview_video_url}" controls playsinline style="width:100%;border-radius:12px;max-height:360px;background:#000;"></video>` : ""}
         <div style="font-size:12px;color:#a1a1aa;margin-top:8px;">${s.category || "style"} • ${s.copy_count || 0} copies</div>
@@ -127,7 +131,7 @@ async function publishNewStyle() {
   const msgEl = document.getElementById("studioMsg");
 
   const title = (titleEl?.value || "").trim();
-  const category = categoryEl?.value || "dance";
+  const category = (categoryEl?.value || "dance").toLowerCase();
   const file = fileInput?.files?.[0];
 
   if (!title || !file) {
@@ -136,53 +140,94 @@ async function publishNewStyle() {
   }
 
   try {
-    if (msgEl) msgEl.textContent = "Uploading video to Cloudflare R2...";
-    const form = new FormData();
-    form.append("title", title);
-    form.append("category", category);
-    form.append("file", file);
-
-    const res = await fetch(`${API_BASE}/v1/styles`, {
+    // Step 1: Request presigned Cloudflare R2 upload URLs
+    if (msgEl) msgEl.textContent = "1/3 Preparing Cloudflare R2 upload...";
+    const urlRes = await fetch(`${API_BASE}/v1/styles/upload-urls`, {
       method: "POST",
-      headers: { "Authorization": `Bearer ${token}` },
-      body: form
+      headers: { "Authorization": `Bearer ${token}` }
     });
-    if (res.ok) {
+    if (!urlRes.ok) {
+      const err = await urlRes.json().catch(() => ({}));
+      if (msgEl) msgEl.textContent = err.detail || "Could not get upload URL.";
+      return;
+    }
+    const urls = await urlRes.json();
+    const prev = urls.preview_video || {};
+    const rig = urls.motion_rig || {};
+    const uploadUrl = prev.upload_url || prev.url;
+    const publicUrl = prev.public_url || prev.file_url || (uploadUrl ? uploadUrl.split("?")[0] : "");
+    const rigKey = rig.key || rig.r2_key || "styles/default_rig.json";
+
+    // Step 2: Upload MP4 straight to Cloudflare R2
+    if (msgEl) msgEl.textContent = "2/3 Uploading video straight to Cloudflare R2...";
+    const putRes = await fetch(uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type || "video/mp4" },
+      body: file
+    });
+    if (!putRes.ok) {
+      if (msgEl) msgEl.textContent = `R2 upload failed (${putRes.status}). Check R2 CORS policy.`;
+      return;
+    }
+
+    // Step 3: Save style metadata to PostgreSQL
+    if (msgEl) msgEl.textContent = "3/3 Publishing style to feed...";
+    const pubRes = await fetch(`${API_BASE}/v1/styles`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        title,
+        category,
+        rig_r2_key: rigKey,
+        preview_video_url: publicUrl,
+        coin_price: 15
+      })
+    });
+
+    if (pubRes.ok) {
       if (msgEl) msgEl.textContent = "Published!";
       if (titleEl) titleEl.value = "";
       if (fileInput) fileInput.value = "";
       closeModal("studioModal");
       loadStyles();
     } else {
-      const err = await res.json().catch(() => ({}));
-      if (msgEl) msgEl.textContent = err.detail || "Upload failed.";
+      const err = await pubRes.json().catch(() => ({}));
+      if (msgEl) msgEl.textContent = err.detail || "Failed to save style.";
     }
   } catch (e) {
-    if (msgEl) msgEl.textContent = "Upload error.";
+    if (msgEl) msgEl.textContent = "Upload error: " + (e.message || "Check connection.");
   }
 }
+
 async function topUpWallet() {
   const token = getToken();
   if (!token) {
     openModal("authModal");
     return;
   }
-  const amount = Number(document.getElementById("topupAmountInput")?.value || 500);
+  const coins = Number(document.getElementById("topupCoinsInput")?.value || 20);
   const phone = (document.getElementById("topupPhoneInput")?.value || "").trim();
   const msgEl = document.getElementById("walletMsg");
 
   try {
-    if (msgEl) msgEl.textContent = "Sending USSD prompt to your phone...";
-    const res = await fetch(`${API_BASE}/v1/wallet/topup`, {
+    if (msgEl) msgEl.textContent = "Sending Snippe USSD prompt to your phone...";
+    const res = await fetch(`${API_BASE}/v1/wallet/topup/mobile-money`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`
       },
-      body: JSON.stringify({ amount_tzs: amount, phone_number: phone })
+      body: JSON.stringify({ coins, phone_number: phone })
     });
     const data = await res.json().catch(() => ({}));
-    if (msgEl) msgEl.textContent = data.message || (res.ok ? "Check your phone to enter PIN." : "Top-up failed.");
+    if (msgEl) {
+      msgEl.textContent = res.ok
+        ? `USSD sent! Approve ${data.amount_tzs} TZS on your phone.`
+        : (data.detail || "Top-up failed.");
+    }
   } catch (e) {
     if (msgEl) msgEl.textContent = "Network error.";
   }
@@ -197,6 +242,7 @@ function updateChatWordCount() {
   const input = document.getElementById("chatInput");
   const counter = document.getElementById("chatWordCounter");
   const btn = document.getElementById("chatSendBtn");
+  if (!input || !counter || !btn) return;
   const words = countWords(input.value);
 
   counter.textContent = `${words} / 30 words`;
@@ -213,6 +259,7 @@ function updateChatWordCount() {
 
 function insertChatEmoji(emoji) {
   const input = document.getElementById("chatInput");
+  if (!input) return;
   input.value = (input.value ? input.value + " " : "") + emoji + " ";
   input.focus();
   updateChatWordCount();
@@ -224,6 +271,7 @@ async function loadChatMessages() {
     if (!res.ok) return;
     const msgs = await res.json();
     const box = document.getElementById("chatMessages");
+    if (!box) return;
     box.innerHTML = msgs.length
       ? msgs.map(m => `
           <div style="background:#1c1c1c; padding:10px 12px; border-radius:12px; border:1px solid #2a2a2a;">
