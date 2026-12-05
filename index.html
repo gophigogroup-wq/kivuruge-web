@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kivuruge — Copy & Monetize Signature Styles</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#09090b" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #09090b; color: #fafafa; font-family: system-ui, -apple-system, sans-serif; }
+    .snap-feed { scroll-snap-type: y mandatory; height: calc(100dvh - 116px); overflow-y: scroll; }
+    .snap-card { scroll-snap-align: start; height: calc(100dvh - 116px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="max-w-md mx-auto relative min-h-dvh border-x border-zinc-800 bg-zinc-950 select-none">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+      <h1 class="font-black tracking-tight text-lg text-white">KIVURUGE</h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openModal('walletModal')" class="flex items-center gap-1.5 bg-zinc-900 border border-amber-500/40 px-3 py-1 rounded-full text-xs font-bold text-amber-400">
+        <span>🪙</span>
+        <span id="headerCoinBalance">0</span>
+        <span>Coins</span>
+      </button>
+      <button id="authHeaderBtn" onclick="openModal('authModal')" class="bg-amber-500 text-zinc-950 px-3 py-1 rounded-full text-xs font-extrabold">
+        Join
+      </button>
+    </div>
+  </header>
+
+  <!-- Category Filter Strip -->
+  <nav class="flex gap-2 px-3 py-2 overflow-x-auto no-scrollbar bg-zinc-950 border-b border-zinc-900">
+    <button onclick="loadFeed('')" class="cat-btn active px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-zinc-950">All</button>
+    <button onclick="loadFeed('dance')" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300">💃 Dance</button>
+    <button onclick="loadFeed('laugh')" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300">😂 Laugh</button>
+    <button onclick="loadFeed('walk')" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300">🚶 Walk</button>
+    <button onclick="loadFeed('speech')" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300">🎙️ Speech</button>
+  </nav>
+
+  <!-- Vertical Style Feed -->
+  <main id="feedContainer" class="snap-feed no-scrollbar">
+    <div class="snap-card flex flex-col items-center justify-center p-6 text-center">
+      <p class="text-zinc-400 text-sm">Loading signature styles...</p>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <footer class="fixed bottom-0 w-full max-w-md z-30 h-14 bg-zinc-950 border-t border-zinc-800 grid grid-cols-3 text-xs font-semibold">
+    <button onclick="loadFeed('')" class="flex flex-col items-center justify-center text-amber-400">
+      <span>🔥 Feed</span>
+    </button>
+    <button onclick="openModal('studioModal')" class="flex flex-col items-center justify-center text-white">
+      <span class="bg-amber-500 text-zinc-950 px-3 py-1 rounded-full font-extrabold">+ Create Style</span>
+    </button>
+    <button onclick="openModal('walletModal')" class="flex flex-col items-center justify-center text-zinc-300">
+      <span>💰 Wallet & Payouts</span>
+    </button>
+  </footer>
+
+  <!-- MODAL 1: Auth & Selfie Likeness Verification -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-base">Enter Kivuruge</h2>
+        <button onclick="closeModal('authModal')" class="text-zinc-400 text-sm">✕</button>
+      </div>
+      <form id="registerForm" class="space-y-3">
+        <input id="regName" type="text" placeholder="Full Name (e.g. Gotora Philemon)" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm" />
+        <input id="regHandle" type="text" placeholder="Handle (e.g. kivuruge_boss)" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm" />
+        <input id="regPhone" type="tel" placeholder="Phone (e.g. 0756879899)" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm" />
+        <button type="submit" class="w-full bg-amber-500 text-zinc-950 font-extrabold py-2.5 rounded-xl text-sm">
+          Continue & Claim 30 Free Coins
+        </button>
+      </form>
+      <div id="likenessBox" class="hidden pt-3 border-t border-zinc-800 space-y-2">
+        <p class="text-xs text-zinc-300 font-semibold">Step 2: Verify Your Likeness (Anti-Deepfake Gate)</p>
+        <input id="selfieInput" type="file" accept="image/*" capture="user" class="w-full text-xs text-zinc-400" />
+        <button onclick="uploadLikenessSelfie()" class="w-full bg-emerald-500 text-zinc-950 font-bold py-2 rounded-xl text-xs">
+          Verify My Selfie
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Copy This Style (Remix Flow) -->
+  <div id="remixModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 id="remixModalTitle" class="font-bold text-base">Copy Style</h2>
+        <button onclick="closeModal('remixModal')" class="text-zinc-400 text-sm">✕</button>
+      </div>
+      <p id="remixModalSub" class="text-xs text-zinc-400">Upload a clear photo of yourself to perform this style.</p>
+      <input id="remixPhotoInput" type="file" accept="image/*" class="w-full text-xs text-zinc-300 bg-zinc-950 p-3 rounded-xl border border-zinc-800" />
+      <button id="startRemixBtn" onclick="submitRemix()" class="w-full bg-amber-500 text-zinc-950 font-extrabold py-3 rounded-xl text-sm">
+        Generate My Video
+      </button>
+      <div id="remixProgressBox" class="hidden bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center space-y-2">
+        <p id="remixStatusText" class="text-xs text-amber-400 font-semibold">Queued for AI rendering...</p>
+        <video id="remixResultVideo" controls playsinline class="hidden w-full rounded-lg max-h-64 mx-auto"></video>
+        <a id="whatsappShareBtn" target="_blank" class="hidden block w-full bg-emerald-500 text-zinc-950 font-bold py-2 rounded-lg text-xs">
+          Share to WhatsApp Status
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Wallet Top-Up (Snippe) & Creator Payouts -->
+  <div id="walletModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-base">Kivuruge Wallet</h2>
+        <button onclick="closeModal('walletModal')" class="text-zinc-400 text-sm">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-center">
+        <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+          <p class="text-[11px] text-zinc-400">Spendable Coins</p>
+          <p id="walletSpendable" class="text-lg font-black text-amber-400">0</p>
+        </div>
+        <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+          <p class="text-[11px] text-zinc-400">Creator Royalties</p>
+          <p id="walletCreatorTzs" class="text-lg font-black text-emerald-400">0 TZS</p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-zinc-300">Buy Coins via Mobile Money (Snippe USSD)</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="selectPack(20)" class="pack-btn bg-zinc-950 border border-amber-500 py-2 rounded-lg text-xs font-bold">20 Coins<br><span class="text-[10px] text-zinc-400">500 TZS</span></button>
+          <button onclick="selectPack(100)" class="pack-btn bg-zinc-950 border border-zinc-800 py-2 rounded-lg text-xs font-bold">100 Coins<br><span class="text-[10px] text-zinc-400">2,500 TZS</span></button>
+          <button onclick="selectPack(400)" class="pack-btn bg-zinc-950 border border-zinc-800 py-2 rounded-lg text-xs font-bold">400 Coins<br><span class="text-[10px] text-zinc-400">10,000 TZS</span></button>
+        </div>
+        <input id="topupPhone" type="tel" placeholder="Mobile Money Number (07...)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm" />
+        <button onclick="triggerSnippeTopup()" class="w-full bg-amber-500 text-zinc-950 font-extrabold py-2.5 rounded-xl text-sm">
+          Pay Now via USSD Prompt
+        </button>
+        <p id="topupMsg" class="text-xs text-center text-emerald-400"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Style Studio (Creator A Upload) -->
+  <div id="studioModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-base">Register Your Signature Style</h2>
+        <button onclick="closeModal('studioModal')" class="text-zinc-400 text-sm">✕</button>
+      </div>
+      <input id="styleTitle" type="text" placeholder="Style Name (e.g. Kigamboni Wave)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm" />
+      <select id="styleCategory" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm">
+        <option value="dance">💃 Dance Move</option>
+        <option value="laugh">😂 Signature Laugh / Reaction</option>
+        <option value="walk">🚶 Iconic Walk / Pose</option>
+        <option value="speech">🎙️ Speech / Catchphrase</option>
+      </select>
+      <input id="styleVideoInput" type="file" accept="video/mp4,video/quicktime" class="w-full text-xs text-zinc-400" />
+      <button onclick="publishNewStyle()" class="w-full bg-amber-500 text-zinc-950 font-extrabold py-2.5 rounded-xl text-sm">
+        Publish Style & Start Earning Royalties
+      </button>
+      <p id="studioMsg" class="text-xs text-center text-amber-400"></p>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
