@@ -111,10 +111,23 @@ async function publishNewStyle() {
     openModal("authModal");
     return;
   }
-  const title = (document.getElementById("styleTitleInput")?.value || "").trim();
-  const category = document.getElementById("styleCategoryInput")?.value || "dance";
-  const fileInput = document.getElementById("styleVideoInput");
+
+  const studio = document.getElementById("studioModal") || document;
+  const titleEl =
+    document.getElementById("styleTitleInput") ||
+    document.getElementById("styleTitle") ||
+    studio.querySelector('input[type="text"]');
+  const categoryEl =
+    document.getElementById("styleCategoryInput") ||
+    document.getElementById("styleCategory") ||
+    studio.querySelector("select");
+  const fileInput =
+    document.getElementById("styleVideoInput") ||
+    studio.querySelector('input[type="file"]');
   const msgEl = document.getElementById("studioMsg");
+
+  const title = (titleEl?.value || "").trim();
+  const category = categoryEl?.value || "dance";
   const file = fileInput?.files?.[0];
 
   if (!title || !file) {
@@ -123,7 +136,7 @@ async function publishNewStyle() {
   }
 
   try {
-    if (msgEl) msgEl.textContent = "Uploading video...";
+    if (msgEl) msgEl.textContent = "Uploading video to Cloudflare R2...";
     const form = new FormData();
     form.append("title", title);
     form.append("category", category);
@@ -136,6 +149,8 @@ async function publishNewStyle() {
     });
     if (res.ok) {
       if (msgEl) msgEl.textContent = "Published!";
+      if (titleEl) titleEl.value = "";
+      if (fileInput) fileInput.value = "";
       closeModal("studioModal");
       loadStyles();
     } else {
@@ -146,7 +161,6 @@ async function publishNewStyle() {
     if (msgEl) msgEl.textContent = "Upload error.";
   }
 }
-
 async function topUpWallet() {
   const token = getToken();
   if (!token) {
