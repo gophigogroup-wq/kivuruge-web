@@ -148,25 +148,28 @@ async function publishNewStyle() {
     });
     if (!urlRes.ok) {
       const err = await urlRes.json().catch(() => ({}));
-      if (msgEl) msgEl.textContent = err.detail || "Could not get upload URL.";
+      if (msgEl) msgEl.textContent = `Step 1 failed (${urlRes.status}): ${err.detail || "Auth/URL error"}`;
       return;
     }
+
     const urls = await urlRes.json();
     const prev = urls.preview_video || {};
     const rig = urls.motion_rig || {};
-    const uploadUrl = prev.upload_url || prev.url;
-    const publicUrl = prev.public_url || prev.file_url || (uploadUrl ? uploadUrl.split("?")[0] : "");
-    const rigKey = rig.key || rig.r2_key || "styles/default_rig.json";
+
+    if (!prev.upload_url) {
+      if (msgEl) msgEl.textContent = "Step 1 error: Missing upload_url";
+      return;
+    }
 
     // Step 2: Upload MP4 straight to Cloudflare R2
     if (msgEl) msgEl.textContent = "2/3 Uploading video straight to Cloudflare R2...";
-    const putRes = await fetch(uploadUrl, {
+    const putRes = await fetch(prev.upload_url, {
       method: "PUT",
-      headers: { "Content-Type": file.type || "video/mp4" },
+      headers: { "Content-Type": "video/mp4" },
       body: file
     });
     if (!putRes.ok) {
-      if (msgEl) msgEl.textContent = `R2 upload failed (${putRes.status}). Check R2 CORS policy.`;
+      if (msgEl) msgEl.textContent = `Step 2 R2 upload failed (${putRes.status}).`;
       return;
     }
 
@@ -181,8 +184,8 @@ async function publishNewStyle() {
       body: JSON.stringify({
         title,
         category,
-        rig_r2_key: rigKey,
-        preview_video_url: publicUrl,
+        rig_r2_key: rig.object_key || "styles/default_rig.json",
+        preview_video_url: prev.public_cdn_url,
         coin_price: 15
       })
     });
@@ -195,13 +198,12 @@ async function publishNewStyle() {
       loadStyles();
     } else {
       const err = await pubRes.json().catch(() => ({}));
-      if (msgEl) msgEl.textContent = err.detail || "Failed to save style.";
+      if (msgEl) msgEl.textContent = `Step 3 failed (${pubRes.status}): ${err.detail || "Save error"}`;
     }
   } catch (e) {
-    if (msgEl) msgEl.textContent = "Upload error: " + (e.message || "Check connection.");
+    if (msgEl) msgEl.textContent = "Upload error: " + (e.message || "Network/CORS error");
   }
 }
-
 async function topUpWallet() {
   const token = getToken();
   if (!token) {
