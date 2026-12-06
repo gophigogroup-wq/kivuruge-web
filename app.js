@@ -17,10 +17,55 @@ function closeModal(id) {
   if (el) el.style.display = "none";
 }
 
+function openStudioModal() {
+  if (!getToken()) {
+    openModal("authModal");
+    return;
+  }
+  openModal("studioModal");
+}
+
+function openWalletModal() {
+  if (!getToken()) {
+    openModal("authModal");
+    return;
+  }
+  updateUserHeader();
+  openModal("walletModal");
+}
+
 function switchAuthMode(mode) {
   authMode = mode;
   const regFields = document.getElementById("registerFields");
+  const tabLogin = document.getElementById("tabLogin");
+  const tabRegister = document.getElementById("tabRegister");
   if (regFields) regFields.style.display = mode === "register" ? "block" : "none";
+  if (tabLogin) tabLogin.classList.toggle("active", mode === "login");
+  if (tabRegister) tabRegister.classList.toggle("active", mode === "register");
+}
+
+function switchWalletTab(tab) {
+  const topupPane = document.getElementById("walletTopupPane");
+  const withdrawPane = document.getElementById("walletWithdrawPane");
+  const tabTopup = document.getElementById("tabTopup");
+  const tabWithdraw = document.getElementById("tabWithdraw");
+  if (topupPane) topupPane.style.display = tab === "topup" ? "block" : "none";
+  if (withdrawPane) withdrawPane.style.display = tab === "withdraw" ? "block" : "none";
+  if (tabTopup) tabTopup.classList.toggle("active", tab === "topup");
+  if (tabWithdraw) tabWithdraw.classList.toggle("active", tab === "withdraw");
+}
+
+function pickCoinPack(coins, btn) {
+  const input = document.getElementById("topupCoinsInput");
+  if (input) input.value = coins;
+  document.querySelectorAll(".coin-pack").forEach(el => el.classList.remove("selected"));
+  if (btn) btn.classList.add("selected");
+}
+
+function selectCategory(cat, btn) {
+  document.querySelectorAll(".cat-chip").forEach(el => el.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  loadStyles(cat);
 }
 
 async function submitAuth() {
@@ -36,6 +81,7 @@ async function submitAuth() {
     : { phone_number: phone, password };
 
   try {
+    if (msgEl) msgEl.textContent = "Connecting...";
     const res = await fetch(`${API_BASE}${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -48,6 +94,7 @@ async function submitAuth() {
     }
     const token = data.access_token || data.token;
     if (token) localStorage.setItem("kivuruge_token", token);
+    if (msgEl) msgEl.textContent = "";
     closeModal("authModal");
     updateUserHeader();
     loadStyles();
@@ -65,10 +112,20 @@ async function updateUserHeader() {
     });
     if (!res.ok) return;
     const data = await res.json();
+    const userCoins = data.user_coins ?? 0;
+    const creatorTzs = data.creator_available_tzs ?? 0;
+
     const coinEl = document.getElementById("coinBalance");
-    if (coinEl) coinEl.textContent = `${data.user_coins ?? 0} Coins`;
+    if (coinEl) coinEl.textContent = `${userCoins} Coins`;
+
+    const walletCoins = document.getElementById("walletUserCoins");
+    if (walletCoins) walletCoins.textContent = `${userCoins} Coins`;
+
+    const walletTzs = document.getElementById("walletCreatorTzs");
+    if (walletTzs) walletTzs.textContent = `${creatorTzs.toLocaleString()} TZS`;
+
     const joinBtn = document.getElementById("joinBtn");
-    if (joinBtn) joinBtn.textContent = "Account";
+    if (joinBtn) joinBtn.textContent = "VIP Member";
   } catch (e) {}
 }
 
@@ -82,30 +139,56 @@ async function loadStyles(category = currentCategory) {
       : `${API_BASE}/v1/styles/feed`;
     const res = await fetch(url);
     if (!res.ok) {
-      feed.innerHTML = `<p style="text-align:center;color:#888;">Could not load styles yet.</p>`;
+      feed.innerHTML = `<div class="hero-card" style="text-align:center;">Could not load styles yet.</div>`;
       return;
     }
     const data = await res.json();
     const styles = Array.isArray(data) ? data : (data.items || []);
     if (!styles.length) {
-      feed.innerHTML = `<p style="text-align:center;color:#888;margin-top:40px;">No styles yet. Tap + Create Style to upload the first one!</p>`;
+      feed.innerHTML = `
+        <div class="hero-card" style="text-align:center;padding:28px 18px;">
+          <div style="font-size:32px;margin-bottom:8px;">🎬</div>
+          <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">Be the First Creator in This Category</h3>
+          <p style="font-size:13px;color:#A1A1AA;margin-bottom:14px;">Publish your signature move now and earn 15 Coins every time someone remixes it.</p>
+          <button class="btn-primary" onclick="openStudioModal()">+ Upload First Style</button>
+        </div>`;
       return;
     }
-    feed.innerHTML = styles.map(s => `
-      <div style="background:#18181b;border:1px solid #27272a;border-radius:16px;padding:14px;margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div>
-            <strong style="color:#fff;">${s.title}</strong>
-            <div style="font-size:11px;color:#a1a1aa;">@${s.creator_handle || "creator"}</div>
+
+    feed.innerHTML = styles.map(s => {
+      const handle = s.creator_handle || "creator";
+      const initials = handle.slice(0, 2).toUpperCase();
+      const copies = s.copy_count || 0;
+      const price = s.coin_price || 15;
+      return `
+        <article class="style-card">
+          <div class="style-card-header">
+            <div class="creator-info">
+              <div class="avatar-ring"><div class="avatar-inner">${initials}</div></div>
+              <div>
+                <div class="style-title">${s.title}</div>
+                <div class="creator-sub">@${handle} • Founding Creator</div>
+              </div>
+            </div>
+            <div class="price-tag">🪙 ${price} Coins</div>
           </div>
-          <span style="font-size:12px;color:#f59e0b;font-weight:700;">${s.coin_price || 15} Coins</span>
-        </div>
-        ${s.preview_video_url ? `<video src="${s.preview_video_url}" controls playsinline style="width:100%;border-radius:12px;max-height:360px;background:#000;"></video>` : ""}
-        <div style="font-size:12px;color:#a1a1aa;margin-top:8px;">${s.category || "style"} • ${s.copy_count || 0} copies</div>
-      </div>
-    `).join("");
+
+          <div class="video-stage">
+            <span class="video-cat-pill">${s.category || "style"}</span>
+            ${s.preview_video_url
+              ? `<video src="${s.preview_video_url}" controls loop muted playsinline preload="metadata"></video>`
+              : `<div style="height:100%;display:grid;place-items:center;color:#71717A;">Preview Processing</div>`}
+          </div>
+
+          <div class="style-card-footer">
+            <div class="royalty-stat">🔥 <strong>${copies}</strong> Remixes • <strong>${(copies * price).toLocaleString()}</strong> Coins Earned</div>
+            <button class="use-style-btn" onclick="openWalletModal()">Use Style</button>
+          </div>
+        </article>
+      `;
+    }).join("");
   } catch (e) {
-    feed.innerHTML = `<p style="text-align:center;color:#888;">Connecting to Kivuruge...</p>`;
+    feed.innerHTML = `<div class="hero-card" style="text-align:center;">Connecting to Kivuruge edge...</div>`;
   }
 }
 
@@ -116,18 +199,9 @@ async function publishNewStyle() {
     return;
   }
 
-  const studio = document.getElementById("studioModal") || document;
-  const titleEl =
-    document.getElementById("styleTitleInput") ||
-    document.getElementById("styleTitle") ||
-    studio.querySelector('input[type="text"]');
-  const categoryEl =
-    document.getElementById("styleCategoryInput") ||
-    document.getElementById("styleCategory") ||
-    studio.querySelector("select");
-  const fileInput =
-    document.getElementById("styleVideoInput") ||
-    studio.querySelector('input[type="file"]');
+  const titleEl = document.getElementById("styleTitleInput");
+  const categoryEl = document.getElementById("styleCategoryInput");
+  const fileInput = document.getElementById("styleVideoInput");
   const msgEl = document.getElementById("studioMsg");
 
   const title = (titleEl?.value || "").trim();
@@ -140,7 +214,6 @@ async function publishNewStyle() {
   }
 
   try {
-    // Step 1: Request presigned Cloudflare R2 upload URLs
     if (msgEl) msgEl.textContent = "1/3 Preparing Cloudflare R2 upload...";
     const urlRes = await fetch(`${API_BASE}/v1/styles/upload-urls`, {
       method: "POST",
@@ -161,7 +234,6 @@ async function publishNewStyle() {
       return;
     }
 
-    // Step 2: Upload MP4 straight to Cloudflare R2
     if (msgEl) msgEl.textContent = "2/3 Uploading video straight to Cloudflare R2...";
     const putRes = await fetch(prev.upload_url, {
       method: "PUT",
@@ -173,7 +245,6 @@ async function publishNewStyle() {
       return;
     }
 
-    // Step 3: Save style metadata to PostgreSQL
     if (msgEl) msgEl.textContent = "3/3 Publishing style to feed...";
     const pubRes = await fetch(`${API_BASE}/v1/styles`, {
       method: "POST",
@@ -204,6 +275,7 @@ async function publishNewStyle() {
     if (msgEl) msgEl.textContent = "Upload error: " + (e.message || "Network/CORS error");
   }
 }
+
 async function topUpWallet() {
   const token = getToken();
   if (!token) {
@@ -235,6 +307,36 @@ async function topUpWallet() {
   }
 }
 
+async function withdrawRoyalties() {
+  const token = getToken();
+  if (!token) return;
+  const coins = Number(document.getElementById("withdrawCoinsInput")?.value || 400);
+  const phone = (document.getElementById("withdrawPhoneInput")?.value || "").trim();
+  const recipient_name = (document.getElementById("withdrawNameInput")?.value || "").trim();
+  const msgEl = document.getElementById("walletMsg");
+
+  try {
+    if (msgEl) msgEl.textContent = "Initiating mobile money payout...";
+    const res = await fetch(`${API_BASE}/v1/wallet/withdraw`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ coins, phone_number: phone, recipient_name })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (msgEl) {
+      msgEl.textContent = res.ok
+        ? `Payout processing (${data.amount_tzs} TZS)!`
+        : (data.detail || "Withdrawal failed.");
+    }
+    updateUserHeader();
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "Network error.";
+  }
+}
+
 function countWords(text) {
   const cleaned = text.trim().replace(/\s+/g, " ");
   return cleaned ? cleaned.split(" ").length : 0;
@@ -249,11 +351,11 @@ function updateChatWordCount() {
 
   counter.textContent = `${words} / 30 words`;
   if (words > 30) {
-    counter.style.color = "#f87171";
+    counter.style.color = "#F87171";
     btn.disabled = true;
     btn.style.opacity = "0.5";
   } else {
-    counter.style.color = "#4ade80";
+    counter.style.color = "#4ADE80";
     btn.disabled = words === 0;
     btn.style.opacity = words === 0 ? "0.5" : "1";
   }
@@ -276,16 +378,14 @@ async function loadChatMessages() {
     if (!box) return;
     box.innerHTML = msgs.length
       ? msgs.map(m => `
-          <div style="background:#1c1c1c; padding:10px 12px; border-radius:12px; border:1px solid #2a2a2a;">
-            <div style="font-size:11px; color:#ff7a3d; font-weight:700; margin-bottom:3px;">${m.sender_name}</div>
-            <div style="font-size:14px; color:#f3f3f3; line-height:1.4; word-break:break-word;">${m.body}</div>
+          <div style="background:#18181F;padding:10px 13px;border-radius:14px;border:1px solid rgba(255,255,255,0.07);">
+            <div style="font-size:11px;color:#F59E0B;font-weight:800;margin-bottom:3px;">${m.sender_name}</div>
+            <div style="font-size:14px;color:#FAFAFA;line-height:1.4;word-break:break-word;">${m.body}</div>
           </div>
         `).join("")
-      : `<div style="text-align:center; color:#777; margin-top:40px;">No messages yet. Drop the first vibe! 🔥</div>`;
+      : `<div style="text-align:center;color:#71717A;margin-top:90px;">No messages yet. Drop the first vibe! 🔥</div>`;
     box.scrollTop = box.scrollHeight;
-  } catch (e) {
-    console.error("Chat load error:", e);
-  }
+  } catch (e) {}
 }
 
 async function sendChatMessage() {
