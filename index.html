@@ -3,204 +3,845 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kivuruge — Copy & Monetize Signature Styles</title>
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#09090b" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="theme-color" content="#09090B" />
+  <title>Kivuruge — AI Motion & Style Royalty Network</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF5A1F'/%3E%3Cstop offset='100%25' stop-color='%23F59E0B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%2309090B'/%3E%3Cpath d='M56 42h26v46l38-46h32l-44 51 47 57h-33l-34-43-6 7v36H56V42z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { background-color: #09090b; color: #fafafa; font-family: system-ui, -apple-system, sans-serif; }
-    .snap-feed { scroll-snap-type: y mandatory; height: calc(100dvh - 116px); overflow-y: scroll; }
-    .snap-card { scroll-snap-align: start; height: calc(100dvh - 116px); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
+    :root {
+      --bg: #09090B;
+      --surface: #121216;
+      --surface-2: #18181F;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(245, 158, 11, 0.28);
+      --flame: #FF5A1F;
+      --gold: #F59E0B;
+      --text: #FAFAFA;
+      --muted: #A1A1AA;
+      --grad: linear-gradient(135deg, #FF5A1F 0%, #F59E0B 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(255, 90, 31, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.10) 0%, transparent 38%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 96px;
+      overflow-x: hidden;
+    }
+
+    /* Top Glass Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--grad);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #09090B;
+      box-shadow: 0 6px 20px rgba(255, 90, 31, 0.35);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #FFFFFF 0%, #FDE68A 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .coin-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--border-gold);
+      color: #FCD34D;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .join-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: none;
+      background: var(--grad);
+      color: #09090B;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 90, 31, 0.3);
+    }
+
+    /* Category Filter Strip */
+    .cat-strip {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 10px 16px 12px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .cat-chip.active {
+      background: var(--grad);
+      color: #09090B;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(255, 90, 31, 0.28);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 8px 16px 24px;
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 18px 18px;
+      margin-bottom: 18px;
+      background: linear-gradient(145deg, rgba(24, 24, 31, 0.95) 0%, rgba(15, 15, 20, 0.98) 100%);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(255, 90, 31, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--grad);
+      color: #09090B;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 90, 31, 0.32);
+    }
+
+    .btn-glass {
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Style Feed Cards */
+    .style-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .style-card:hover {
+      border-color: rgba(255, 90, 31, 0.35);
+    }
+
+    .style-card-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .creator-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--grad);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #18181F;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FCD34D;
+    }
+
+    .style-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .creator-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .price-tag {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--border-gold);
+      color: #FCD34D;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .video-stage {
+      position: relative;
+      background: #000;
+      width: 100%;
+      aspect-ratio: 9 / 12;
+      max-height: 480px;
+      overflow: hidden;
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-cat-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(9, 9, 11, 0.65);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #FDE68A;
+    }
+
+    .style-card-footer {
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .royalty-stat {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .royalty-stat strong {
+      color: #FCD34D;
+    }
+
+    .use-style-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--grad);
+      color: #09090B;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Skeleton Shimmer */
+    .skeleton-card {
+      height: 360px;
+      border-radius: 24px;
+      margin-bottom: 18px;
+      background: linear-gradient(110deg, #121216 25%, #1E1E26 50%, #121216 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+      border: 1px solid var(--border);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Floating Single-Row Bottom Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 520px;
+      z-index: 50;
+      background: rgba(18, 18, 22, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .dock-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 10px;
+      position: relative;
+    }
+
+    .dock-item.active, .dock-item:hover {
+      color: #FFFFFF;
+    }
+
+    .dock-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .dock-create {
+      background: var(--grad);
+      color: #09090B;
+      border: none;
+      border-radius: 16px;
+      padding: 10px 18px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 90, 31, 0.4);
+    }
+
+    .live-dot {
+      position: absolute;
+      top: 5px;
+      right: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22C55E;
+      box-shadow: 0 0 8px #22C55E;
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: #121216;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h3 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #1A1A22;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--flame);
+    }
+
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      background: #1A1A22;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--grad);
+      color: #09090B;
+      font-weight: 800;
+    }
+
+    .coin-pack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .coin-pack {
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #1A1A22;
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .coin-pack.selected {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #FCD34D;
+      min-height: 18px;
+    }
+
+    /* Chat Drawer */
+    .chat-box {
+      height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 18px;
+      background: #0D0D11;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .emoji-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .emoji-btn {
+      background: #1A1A22;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 16px;
+      cursor: pointer;
+    }
   </style>
 </head>
-<body class="max-w-md mx-auto relative min-h-dvh border-x border-zinc-800 bg-zinc-950 select-none">
+<body>
 
-  <!-- Top Bar -->
-  <header class="sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
-    <div class="flex items-center gap-2">
-      <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-      <h1 class="font-black tracking-tight text-lg text-white">KIVURUGE</h1>
+  <!-- Top Glass Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand">
+        <div class="brand-logo">K</div>
+        <div>
+          <div class="brand-title">KIVURUGE</div>
+          <div class="brand-sub">Style Royalty Network</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button class="coin-pill" onclick="openWalletModal()">
+          <span>🪙</span>
+          <span id="coinBalance">0 Coins</span>
+        </button>
+        <button id="joinBtn" class="join-btn" onclick="openModal('authModal')">Join</button>
+      </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button onclick="openModal('walletModal')" class="flex items-center gap-1.5 bg-zinc-900 border border-amber-500/40 px-3 py-1 rounded-full text-xs font-bold text-amber-400">
-        <span>🪙</span>
-        <span id="headerCoinBalance">0</span>
-        <span>Coins</span>
-      </button>
-      <button id="authHeaderBtn" onclick="openModal('authModal')" class="bg-amber-500 text-zinc-950 px-3 py-1 rounded-full text-xs font-extrabold">
-        Join
-      </button>
+
+    <div class="cat-strip">
+      <button class="cat-chip active" onclick="selectCategory('all', this)">🔥 Trending</button>
+      <button class="cat-chip" onclick="selectCategory('dance', this)">💃 Dance</button>
+      <button class="cat-chip" onclick="selectCategory('laugh', this)">😂 Laugh</button>
+      <button class="cat-chip" onclick="selectCategory('walk', this)">🚶 Walk</button>
+      <button class="cat-chip" onclick="selectCategory('speech', this)">🎙️ Speech</button>
     </div>
   </header>
 
-  <!-- Category Filter Strip -->
-  <nav class="flex gap-2 px-3 py-2 overflow-x-auto no-scrollbar bg-zinc-950 border-b border-zinc-900">
-    <button onclick="loadFeed('')" class="cat-btn active px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-zinc-950">All</button>
-    <button onclick="loadFeed('dance')" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300">💃 Dance</button>
-    <button onclick="loadFeed('laugh')" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300">😂 Laugh</button>
-    <button onclick="loadFeed('walk')" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300">🚶 Walk</button>
-    <button onclick="loadFeed('speech')" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300">🎙️ Speech</button>
-  </nav>
+  <!-- Main Stage -->
+  <main class="container">
+    <section class="hero-card">
+      <div class="hero-badge">👑 FOUNDING CREATOR ROYALTY PROGRAM</div>
+      <h1 class="hero-title">Own Your Signature Move. Earn Every Time It Goes Viral.</h1>
+      <p class="hero-desc">Upload your original dance, walk, or expression style to Cloudflare edge—earn instant Coin royalties whenever fans remix it.</p>
+      <div class="hero-cta-row">
+        <button class="btn-primary" onclick="openStudioModal()">+ Publish Signature Style</button>
+        <button class="btn-glass" onclick="openChatDrawer()">💬 Live Lounge</button>
+      </div>
+    </section>
 
-  <!-- Vertical Style Feed -->
-  <main id="feedContainer" class="snap-feed no-scrollbar">
-    <div class="snap-card flex flex-col items-center justify-center p-6 text-center">
-      <p class="text-zinc-400 text-sm">Loading signature styles...</p>
+    <div id="stylesFeed">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
     </div>
   </main>
 
-  <!-- Bottom Navigation -->
-  <footer class="fixed bottom-0 w-full max-w-md z-30 h-14 bg-zinc-950 border-t border-zinc-800 grid grid-cols-3 text-xs font-semibold">
-    <button onclick="loadFeed('')" class="flex flex-col items-center justify-center text-amber-400">
-      <span>🔥 Feed</span>
+  <!-- Single-Row Floating Glass Dock -->
+  <nav class="bottom-dock">
+    <button class="dock-item active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <span class="dock-icon">🎬</span>
+      <span>Feed</span>
     </button>
-    <button onclick="openModal('studioModal')" class="flex flex-col items-center justify-center text-white">
-      <span class="bg-amber-500 text-zinc-950 px-3 py-1 rounded-full font-extrabold">+ Create Style</span>
+    <button class="dock-item" onclick="openChatDrawer()">
+      <span class="live-dot"></span>
+      <span class="dock-icon">💬</span>
+      <span>Chat</span>
     </button>
-    <button onclick="openModal('walletModal')" class="flex flex-col items-center justify-center text-zinc-300">
-    <button onclick="openChatDrawer()" class="nav-btn">💬 Chat</button>
-      <span>💰 Wallet & Payouts</span>
+    <button class="dock-create" onclick="openStudioModal()">+ Create</button>
+    <button class="dock-item" onclick="openWalletModal()">
+      <span class="dock-icon">💳</span>
+      <span>Wallet</span>
     </button>
-  </footer>
+    <button class="dock-item" onclick="openModal('authModal')">
+      <span class="dock-icon">👤</span>
+      <span>Account</span>
+    </button>
+  </nav>
 
-  <!-- MODAL 1: Auth & Selfie Likeness Verification -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-5 space-y-4">
-      <div class="flex justify-between items-center">
-        <h2 class="font-bold text-base">Enter Kivuruge</h2>
-        <button onclick="closeModal('authModal')" class="text-zinc-400 text-sm">✕</button>
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('authModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Welcome to Kivuruge</h3>
+        <button class="close-x" onclick="closeModal('authModal')">✕</button>
       </div>
-      <form id="registerForm" class="space-y-3">
-        <input id="regName" type="text" placeholder="Full Name (e.g. Gotora Philemon)" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm" />
-        <input id="regHandle" type="text" placeholder="Handle (e.g. kivuruge_boss)" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm" />
-        <input id="regPhone" type="tel" placeholder="Phone (e.g. 0756879899)" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm" />
-        <button type="submit" class="w-full bg-amber-500 text-zinc-950 font-extrabold py-2.5 rounded-xl text-sm">
-          Continue & Claim 30 Free Coins
-        </button>
-      </form>
-      <div id="likenessBox" class="hidden pt-3 border-t border-zinc-800 space-y-2">
-        <p class="text-xs text-zinc-300 font-semibold">Step 2: Verify Your Likeness (Anti-Deepfake Gate)</p>
-        <input id="selfieInput" type="file" accept="image/*" capture="user" class="w-full text-xs text-zinc-400" />
-        <button onclick="uploadLikenessSelfie()" class="w-full bg-emerald-500 text-zinc-950 font-bold py-2 rounded-xl text-xs">
-          Verify My Selfie
-        </button>
+
+      <div class="tab-row">
+        <button id="tabLogin" class="tab-btn active" onclick="switchAuthMode('login')">Sign In</button>
+        <button id="tabRegister" class="tab-btn" onclick="switchAuthMode('register')">Create Account</button>
       </div>
+
+      <div id="registerFields" style="display:none;">
+        <label class="field-label">Full Name</label>
+        <input id="authFullName" class="input-box" type="text" placeholder="e.g. Gotora Philemon" />
+        <label class="field-label">Creator Handle</label>
+        <input id="authHandle" class="input-box" type="text" placeholder="e.g. simba_moves" />
+      </div>
+
+      <label class="field-label">Phone Number (Tanzania)</label>
+      <input id="authPhone" class="input-box" type="tel" placeholder="255712345678" />
+
+      <label class="field-label">Password</label>
+      <input id="authPassword" class="input-box" type="password" placeholder="••••••••" />
+
+      <button class="btn-primary" style="width:100%;margin-top:16px;" onclick="submitAuth()">Continue</button>
+      <div id="authMsg" class="status-msg"></div>
     </div>
   </div>
 
-  <!-- MODAL 2: Copy This Style (Remix Flow) -->
-  <div id="remixModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-5 space-y-4">
-      <div class="flex justify-between items-center">
-        <h2 id="remixModalTitle" class="font-bold text-base">Copy Style</h2>
-        <button onclick="closeModal('remixModal')" class="text-zinc-400 text-sm">✕</button>
-      </div>
-      <p id="remixModalSub" class="text-xs text-zinc-400">Upload a clear photo of yourself to perform this style.</p>
-      <input id="remixPhotoInput" type="file" accept="image/*" class="w-full text-xs text-zinc-300 bg-zinc-950 p-3 rounded-xl border border-zinc-800" />
-      <button id="startRemixBtn" onclick="submitRemix()" class="w-full bg-amber-500 text-zinc-950 font-extrabold py-3 rounded-xl text-sm">
-        Generate My Video
-      </button>
-      <div id="remixProgressBox" class="hidden bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-center space-y-2">
-        <p id="remixStatusText" class="text-xs text-amber-400 font-semibold">Queued for AI rendering...</p>
-        <video id="remixResultVideo" controls playsinline class="hidden w-full rounded-lg max-h-64 mx-auto"></video>
-        <a id="whatsappShareBtn" target="_blank" class="hidden block w-full bg-emerald-500 text-zinc-950 font-bold py-2 rounded-lg text-xs">
-          Share to WhatsApp Status
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 3: Wallet Top-Up (Snippe) & Creator Payouts -->
-  <div id="walletModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-5 space-y-4">
-      <div class="flex justify-between items-center">
-        <h2 class="font-bold text-base">Kivuruge Wallet</h2>
-        <button onclick="closeModal('walletModal')" class="text-zinc-400 text-sm">✕</button>
+  <!-- Studio Upload Modal -->
+  <div id="studioModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('studioModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>✨ Publish Signature Style</h3>
+        <button class="close-x" onclick="closeModal('studioModal')">✕</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 text-center">
-        <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-          <p class="text-[11px] text-zinc-400">Spendable Coins</p>
-          <p id="walletSpendable" class="text-lg font-black text-amber-400">0</p>
-        </div>
-        <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-          <p class="text-[11px] text-zinc-400">Creator Royalties</p>
-          <p id="walletCreatorTzs" class="text-lg font-black text-emerald-400">0 TZS</p>
-        </div>
-      </div>
+      <label class="field-label">Style Title</label>
+      <input id="styleTitleInput" class="input-box" type="text" placeholder="e.g. Kigamboni Sunset Step" />
 
-      <div class="space-y-2">
-        <p class="text-xs font-bold text-zinc-300">Buy Coins via Mobile Money (Snippe USSD)</p>
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="selectPack(20)" class="pack-btn bg-zinc-950 border border-amber-500 py-2 rounded-lg text-xs font-bold">20 Coins<br><span class="text-[10px] text-zinc-400">500 TZS</span></button>
-          <button onclick="selectPack(100)" class="pack-btn bg-zinc-950 border border-zinc-800 py-2 rounded-lg text-xs font-bold">100 Coins<br><span class="text-[10px] text-zinc-400">2,500 TZS</span></button>
-          <button onclick="selectPack(400)" class="pack-btn bg-zinc-950 border border-zinc-800 py-2 rounded-lg text-xs font-bold">400 Coins<br><span class="text-[10px] text-zinc-400">10,000 TZS</span></button>
-        </div>
-        <input id="topupPhone" type="tel" placeholder="Mobile Money Number (07...)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm" />
-        <button onclick="triggerSnippeTopup()" class="w-full bg-amber-500 text-zinc-950 font-extrabold py-2.5 rounded-xl text-sm">
-          Pay Now via USSD Prompt
-        </button>
-        <p id="topupMsg" class="text-xs text-center text-emerald-400"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 4: Style Studio (Creator A Upload) -->
-  <div id="studioModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-5 space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="font-bold text-base">Register Your Signature Style</h2>
-        <button onclick="closeModal('studioModal')" class="text-zinc-400 text-sm">✕</button>
-      </div>
-      <input id="styleTitle" type="text" placeholder="Style Name (e.g. Kigamboni Wave)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm" />
-      <select id="styleCategory" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm">
-        <option value="dance">💃 Dance Move</option>
-        <option value="laugh">😂 Signature Laugh / Reaction</option>
-        <option value="walk">🚶 Iconic Walk / Pose</option>
-        <option value="speech">🎙️ Speech / Catchphrase</option>
+      <label class="field-label">Category</label>
+      <select id="styleCategoryInput" class="input-box">
+        <option value="dance">💃 Dance</option>
+        <option value="laugh">😂 Laugh</option>
+        <option value="walk">🚶 Walk</option>
+        <option value="speech">🎙️ Speech</option>
       </select>
-      <input id="styleVideoInput" type="file" accept="video/mp4,video/quicktime" class="w-full text-xs text-zinc-400" />
-      <button onclick="publishNewStyle()" class="w-full bg-amber-500 text-zinc-950 font-extrabold py-2.5 rounded-xl text-sm">
-        Publish Style & Start Earning Royalties
-      </button>
-      <p id="studioMsg" class="text-xs text-center text-amber-400"></p>
+
+      <label class="field-label">Preview Video (MP4 / MOV)</label>
+      <input id="styleVideoInput" class="input-box" type="file" accept="video/*" />
+
+      <button class="btn-primary" style="width:100%;margin-top:16px;" onclick="publishNewStyle()">Publish & Earn Royalties</button>
+      <div id="studioMsg" class="status-msg"></div>
     </div>
   </div>
 
-  <div id="chatDrawer" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:999; flex-direction:column; max-width:480px; margin:0 auto;">
-  <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 16px; background:#161616; border-bottom:1px solid #2a2a2a;">
-    <strong style="color:#ff7a3d;">💬 Kivuruge Live Chat</strong>
-    <button onclick="closeChatDrawer()" style="background:none; border:none; color:#aaa; font-size:20px; cursor:pointer;">✕</button>
-  </div>
+  <!-- VIP Snippe Wallet Modal -->
+  <div id="walletModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('walletModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🪙 Kivuruge Royalty Wallet</h3>
+        <button class="close-x" onclick="closeModal('walletModal')">✕</button>
+      </div>
 
-  <div id="chatMessages" style="flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px;"></div>
+      <div style="background:linear-gradient(135deg,#1D1B26,#13131A);border:1px solid var(--border-gold);border-radius:18px;padding:16px;margin-bottom:14px;">
+        <div style="font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;">Available Fan Coins</div>
+        <div id="walletUserCoins" style="font-size:26px;font-weight:800;margin:4px 0;">0 Coins</div>
+        <div style="font-size:12px;color:var(--muted);">Creator Royalties Available: <strong id="walletCreatorTzs" style="color:#4ADE80;">0 TZS</strong></div>
+      </div>
 
-  <!-- Quick Emoji Bar -->
-  <div style="display:flex; gap:8px; padding:8px 12px; background:#121212; overflow-x:auto; border-top:1px solid #222;">
-    <button type="button" onclick="insertChatEmoji('🔥')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">🔥</button>
-    <button type="button" onclick="insertChatEmoji('😂')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">😂</button>
-    <button type="button" onclick="insertChatEmoji('💃')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">💃</button>
-    <button type="button" onclick="insertChatEmoji('🕺')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">🕺</button>
-    <button type="button" onclick="insertChatEmoji('👏')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">👏</button>
-    <button type="button" onclick="insertChatEmoji('🙌')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">🙌</button>
-    <button type="button" onclick="insertChatEmoji('❤️')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">❤️</button>
-    <button type="button" onclick="insertChatEmoji('💯')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">💯</button>
-    <button type="button" onclick="insertChatEmoji('👑')" style="background:#222;border:none;border-radius:8px;padding:4px 8px;font-size:18px;cursor:pointer;">👑</button>
-  </div>
+      <div class="tab-row">
+        <button id="tabTopup" class="tab-btn active" onclick="switchWalletTab('topup')">Top Up (Mobile Money)</button>
+        <button id="tabWithdraw" class="tab-btn" onclick="switchWalletTab('withdraw')">Cash Out Royalties</button>
+      </div>
 
-  <!-- Input + 30-Word Counter -->
-  <div style="padding:10px 12px; background:#161616; border-top:1px solid #2a2a2a;">
-    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
-      <span style="color:#888;">Max 30 words • Emojis allowed</span>
-      <span id="chatWordCounter" style="color:#4ade80;">0 / 30 words</span>
+      <div id="walletTopupPane">
+        <label class="field-label">Select Coin Bundle (1 Coin = 25 TZS)</label>
+        <div class="coin-pack-grid">
+          <button type="button" class="coin-pack selected" onclick="pickCoinPack(20, this)">
+            <strong>20 Coins</strong><br /><span style="font-size:12px;color:#FCD34D;">500 TZS</span>
+          </button>
+          <button type="button" class="coin-pack" onclick="pickCoinPack(100, this)">
+            <strong>100 Coins</strong><br /><span style="font-size:12px;color:#FCD34D;">2,500 TZS</span>
+          </button>
+          <button type="button" class="coin-pack" onclick="pickCoinPack(250, this)">
+            <strong>250 Coins</strong><br /><span style="font-size:12px;color:#FCD34D;">6,250 TZS</span>
+          </button>
+          <button type="button" class="coin-pack" onclick="pickCoinPack(500, this)">
+            <strong>500 Coins</strong><br /><span style="font-size:12px;color:#FCD34D;">12,500 TZS</span>
+          </button>
+        </div>
+
+        <input id="topupCoinsInput" type="hidden" value="20" />
+        <label class="field-label">M-Pesa / Mixx / Airtel / Halopesa Number</label>
+        <input id="topupPhoneInput" class="input-box" type="tel" placeholder="255712345678" />
+        <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="topUpWallet()">Send USSD Payment Prompt</button>
+      </div>
+
+      <div id="walletWithdrawPane" style="display:none;">
+        <label class="field-label">Coins to Cash Out (Min 400 Coins = 10,000 TZS)</label>
+        <input id="withdrawCoinsInput" class="input-box" type="number" min="400" value="400" />
+        <label class="field-label">Recipient Mobile Number</label>
+        <input id="withdrawPhoneInput" class="input-box" type="tel" placeholder="255712345678" />
+        <label class="field-label">Registered Account Name</label>
+        <input id="withdrawNameInput" class="input-box" type="text" placeholder="Full Legal Name" />
+        <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="withdrawRoyalties()">Withdraw to Mobile Money</button>
+      </div>
+
+      <div id="walletMsg" class="status-msg"></div>
     </div>
-    <div style="display:flex; gap:8px;">
-      <input id="chatInput" type="text" oninput="updateChatWordCount()" onkeydown="if(event.key==='Enter')sendChatMessage()" placeholder="Say something (max 30 words)..." style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid #333; background:#0d0d0d; color:#fff;" />
-      <button id="chatSendBtn" onclick="sendChatMessage()" style="padding:10px 16px; border-radius:10px; border:none; background:#ff7a3d; color:#111; font-weight:700; cursor:pointer;">Send</button>
+  </div>
+
+  <!-- Live Community Chat Drawer (30-Word Max) -->
+  <div id="chatDrawer" class="modal-backdrop" onclick="if(event.target===this)closeChatDrawer()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>💬 Kivuruge VIP Lounge</h3>
+        <button class="close-x" onclick="closeChatDrawer()">✕</button>
+      </div>
+
+      <div id="chatMessages" class="chat-box"></div>
+
+      <div class="emoji-bar">
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('🔥')">🔥</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('👑')">👑</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('💃')">💃</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('😂')">😂</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('🪙')">🪙</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('🇹🇿')">🇹🇿</button>
+      </div>
+
+      <textarea id="chatInput" class="input-box" rows="2" placeholder="Drop a vibe (max 30 words)..." oninput="updateChatWordCount()"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <span id="chatWordCounter" style="font-size:12px;font-weight:700;color:#4ADE80;">0 / 30 words</span>
+        <button id="chatSendBtn" class="btn-primary" style="flex:0;padding:9px 20px;" onclick="sendChatMessage()">Send</button>
+      </div>
     </div>
   </div>
-</div>
-<script src="/app.js"></script>
+
+  <script src="/app.js"></script>
 </body>
 </html>
