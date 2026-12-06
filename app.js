@@ -214,69 +214,32 @@ async function publishNewStyle() {
   }
 
   try {
-    if (msgEl) msgEl.textContent = "1/3 Preparing Cloudflare R2 upload...";
-    const urlRes = await fetch(`${API_BASE}/v1/styles/upload-urls`, {
+    if (msgEl) msgEl.textContent = "Uploading video to Kivuruge...";
+    const form = new FormData();
+    form.append("title", title);
+    form.append("category", category);
+    form.append("file", file);
+
+    const res = await fetch(`${API_BASE}/v1/styles/upload-direct`, {
       method: "POST",
-      headers: { "Authorization": `Bearer ${token}` }
-    });
-    if (!urlRes.ok) {
-      const err = await urlRes.json().catch(() => ({}));
-      if (msgEl) msgEl.textContent = `Step 1 failed (${urlRes.status}): ${err.detail || "Auth/URL error"}`;
-      return;
-    }
-
-    const urls = await urlRes.json();
-    const prev = urls.preview_video || {};
-    const rig = urls.motion_rig || {};
-
-    if (!prev.upload_url) {
-      if (msgEl) msgEl.textContent = "Step 1 error: Missing upload_url";
-      return;
-    }
-
-    if (msgEl) msgEl.textContent = "2/3 Uploading video straight to Cloudflare R2...";
-    const putRes = await fetch(prev.upload_url, {
-      method: "PUT",
-      headers: { "Content-Type": "video/mp4" },
-      body: file
-    });
-    if (!putRes.ok) {
-      if (msgEl) msgEl.textContent = `Step 2 R2 upload failed (${putRes.status}).`;
-      return;
-    }
-
-    if (msgEl) msgEl.textContent = "3/3 Publishing style to feed...";
-    const pubRes = await fetch(`${API_BASE}/v1/styles`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        title,
-        category,
-        rig_r2_key: rig.object_key || "styles/default_rig.json",
-        preview_video_url: prev.public_cdn_url,
-        coin_price: 15
-      })
+      headers: { "Authorization": `Bearer ${token}` },
+      body: form
     });
 
-    if (pubRes.ok) {
+    if (res.ok) {
       if (msgEl) msgEl.textContent = "Published!";
       if (titleEl) titleEl.value = "";
       if (fileInput) fileInput.value = "";
       closeModal("studioModal");
       loadStyles();
     } else {
-      const err = await pubRes.json().catch(() => ({}));
-      if (msgEl) msgEl.textContent = `Step 3 failed (${pubRes.status}): ${err.detail || "Save error"}`;
+      const err = await res.json().catch(() => ({}));
+      if (msgEl) msgEl.textContent = `Upload failed (${res.status}): ${err.detail || "Server error"}`;
     }
   } catch (e) {
-    if (msgEl) msgEl.textContent = "Upload error: " + (e.message || "Network/CORS error");
+    if (msgEl) msgEl.textContent = "Upload error: " + (e.message || "Network error");
   }
-}
-
-async function topUpWallet() {
+}async function topUpWallet() {
   const token = getToken();
   if (!token) {
     openModal("authModal");
