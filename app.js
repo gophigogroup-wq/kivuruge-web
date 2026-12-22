@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
 let chatPollTimer = null; 
-  
+   
 function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
 }
@@ -458,6 +458,11 @@ async function submitFxRemix() {
     fd.append("vibe", activeRemixVibe);
     const capText = (document.getElementById("remixCaptionInput")?.value || "").trim();
     fd.append("caption", capText);
+    const selfieFile = document.getElementById("remixSelfieInput")?.files?.[0];
+    if (selfieFile) {
+      fd.append("selfie", selfieFile);
+      statusEl.textContent = "🤖 AI inabadilisha sura + FFmpeg inaweka watermark... subiri sekunde chache.";
+    }
 
     const resp = await fetch(`${API_BASE}/v1/remixes/fx`, {
       method: "POST",
