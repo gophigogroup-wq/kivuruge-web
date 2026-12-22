@@ -495,6 +495,7 @@ async function postRemixToFeed() {
   // Hakikisha payload inayoenda /v1/remixes/publish inatumia newVideoUrl
   ...
 }
+}
   try {
     const fd = new FormData();
     fd.append("style_id", activeRemixStyleId);
