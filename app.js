@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
 let chatPollTimer = null; 
- 
+  
 function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
 }
@@ -176,6 +176,7 @@ async function loadStyles(category = currentCategory) {
 
           <div class="video-stage">
             <span class="video-cat-pill">${s.category || "style"}</span>
+            <span style="position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,0.6); color:#FFB703; font-size:11px; font-weight:800; padding:4px 9px; border-radius:8px; pointer-events:none; border:1px solid rgba(255,183,3,0.4);">kivuruge.co.tz</span>
             ${s.preview_video_url
               ? `<video src="${s.preview_video_url}" controls loop muted playsinline preload="metadata"></video>`
               : `<div style="height:100%;display:grid;place-items:center;color:#71717A;">Preview Processing</div>`}
