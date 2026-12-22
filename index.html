@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark"> 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -844,4 +844,69 @@
 
   <script src="/app.js"></script>
 </body>
+<!-- KIVURUGE REMIX STUDIO DRAWER -->
+<div id="remixModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); backdrop-filter:blur(10px); z-index:9999; align-items:flex-end; justify-content:center;">
+  <div style="width:100%; max-width:480px; background:#111115; border:1px solid rgba(255,153,51,0.35); border-radius:24px 24px 0 0; padding:20px; color:#fff; box-shadow:0 -12px 40px rgba(0,0,0,0.6);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div>
+        <div style="font-size:18px; font-weight:800; color:#FF9933;">⚡ Kivuruge Remix Studio</div>
+        <div id="remixStyleTitle" style="font-size:13px; color:#aaa;">Chagua style & vibe</div>
+      </div>
+      <button onclick="closeRemixModal()" style="background:rgba(255,255,255,0.08); border:none; color:#fff; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer;">×</button>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Kasi ya Dance (Speed)</label>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
+        <button type="button" class="remix-chip" data-speed="slow" onclick="selectRemixSpeed('slow', this)">Slow-Mo</button>
+        <button type="button" class="remix-chip active" data-speed="normal" onclick="selectRemixSpeed('normal', this)">1x</button>
+        <button type="button" class="remix-chip" data-speed="hype" onclick="selectRemixSpeed('hype', this)">Hype</button>
+        <button type="button" class="remix-chip" data-speed="chaos" onclick="selectRemixSpeed('chaos', this)">Chaos</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Vibe & Rangi (Scene FX)</label>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+        <button type="button" class="vibe-chip active" data-vibe="original" onclick="selectRemixVibe('original', this)">Original</button>
+        <button type="button" class="vibe-chip" data-vibe="gold" onclick="selectRemixVibe('gold', this)">Royal Gold</button>
+        <button type="button" class="vibe-chip" data-vibe="night" onclick="selectRemixVibe('night', this)">Kariakoo Night</button>
+        <button type="button" class="vibe-chip" data-vibe="sunset" onclick="selectRemixVibe('sunset', this)">Kigamboni Sunset</button>
+        <button type="button" class="vibe-chip" data-vibe="vhs" onclick="selectRemixVibe('vhs', this)">90s VHS</button>
+        <button type="button" class="vibe-chip" data-vibe="bw" onclick="selectRemixVibe('bw', this)">Noir B&W</button>
+      </div>
+    </div>
+
+    <button id="remixSubmitBtn" onclick="submitFxRemix()" style="width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg,#FF6B35,#FFB703); color:#111; font-weight:800; font-size:15px; cursor:pointer;">
+      ⚡ Vuruga Sasa (<span id="remixPrice">15</span> Coins)
+    </button>
+
+    <div id="remixStatus" style="margin-top:12px; font-size:13px; color:#FFB703; text-align:center;"></div>
+
+    <div id="remixResultBox" style="display:none; margin-top:14px;">
+      <video id="remixPreviewVideo" controls playsinline autoplay loop style="width:100%; max-height:260px; border-radius:14px; background:#000;"></video>
+      <a id="remixDownloadLink" href="#" target="_blank" style="display:block; text-align:center; margin-top:10px; padding:11px; border-radius:12px; background:rgba(255,255,255,0.1); color:#fff; text-decoration:none; font-weight:700; font-size:13px;">
+        ⬇️ Download / Fungua Video Mpya
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .remix-chip, .vibe-chip {
+    padding: 9px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05);
+    color: #ddd;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .remix-chip.active, .vibe-chip.active {
+    border-color: #FF9933;
+    background: rgba(255,153,51,0.22);
+    color: #fff;
+  }
+</style>
 </html>
