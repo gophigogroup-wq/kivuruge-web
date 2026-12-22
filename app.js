@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
-let chatPollTimer = null;
+let chatPollTimer = null; 
 
 function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
