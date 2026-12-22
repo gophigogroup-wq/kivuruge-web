@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
-let currentCategory = "all";  
-let chatPollTimer = null; 
+let currentCategory = "all";
+let chatPollTimer = null;
 
 function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
@@ -160,6 +160,7 @@ async function loadStyles(category = currentCategory) {
       const initials = handle.slice(0, 2).toUpperCase();
       const copies = s.copy_count || 0;
       const price = s.coin_price || 15;
+      const safeTitle = String(s.title || "Kivuruge Style").replace(/"/g, "&quot;");
       return `
         <article class="style-card">
           <div class="style-card-header">
@@ -179,9 +180,18 @@ async function loadStyles(category = currentCategory) {
               ? `<video src="${s.preview_video_url}" controls loop muted playsinline preload="metadata"></video>`
               : `<div style="height:100%;display:grid;place-items:center;color:#71717A;">Preview Processing</div>`}
           </div>
-            <div class="style-card-footer">
+
+          <div class="style-card-footer">
             <div class="royalty-stat">🔥 <strong>${copies}</strong> Remixes • <strong>${(copies * price).toLocaleString()}</strong> Coins Earned</div>
-            <button class="use-style-btn" data-id="${s.id}" data-title="${s.title || ''}" data-price="${price}" onclick="openRemixModal(this.dataset.id, this.dataset.title, Number(this.dataset.price))">⚡ Vuruga Hii</button>          </div>
+            <button class="use-style-btn" data-id="${s.id}" data-title="${safeTitle}" data-price="${price}" onclick="openRemixModal(this.dataset.id, this.dataset.title, Number(this.dataset.price))">⚡ Vuruga Hii</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+  } catch (e) {
+    feed.innerHTML = `<div class="hero-card" style="text-align:center;">Connecting to Kivuruge edge...</div>`;
+  }
+}
 
 async function publishNewStyle() {
   const token = getToken();
@@ -230,7 +240,9 @@ async function publishNewStyle() {
   } catch (e) {
     if (msgEl) msgEl.textContent = "Upload error: " + (e.message || "Network error");
   }
-}async function topUpWallet() {
+}
+
+async function topUpWallet() {
   const token = getToken();
   if (!token) {
     openModal("authModal");
@@ -387,10 +399,6 @@ function closeChatDrawer() {
   if (chatPollTimer) clearInterval(chatPollTimer);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  updateUserHeader();
-  loadStyles();
-});
 let activeRemixStyleId = null;
 let activeRemixSpeed = "normal";
 let activeRemixVibe = "original";
@@ -429,7 +437,7 @@ function selectRemixVibe(vibe, btn) {
 
 async function submitFxRemix() {
   if (!activeRemixStyleId) return;
-  const token = localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
+  const token = getToken();
   const statusEl = document.getElementById("remixStatus");
   const btn = document.getElementById("remixSubmitBtn");
 
@@ -448,8 +456,7 @@ async function submitFxRemix() {
     fd.append("speed", activeRemixSpeed);
     fd.append("vibe", activeRemixVibe);
 
-    const apiBase = (typeof API_BASE !== "undefined") ? API_BASE : "https://api.kivuruge.co.tz";
-    const resp = await fetch(`${apiBase}/v1/remixes/fx`, {
+    const resp = await fetch(`${API_BASE}/v1/remixes/fx`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       body: fd,
@@ -464,6 +471,7 @@ async function submitFxRemix() {
     document.getElementById("remixPreviewVideo").src = data.remix_url;
     document.getElementById("remixDownloadLink").href = data.remix_url;
     document.getElementById("remixResultBox").style.display = "block";
+    updateUserHeader();
   } catch (err) {
     statusEl.textContent = `❌ ${err.message}`;
   } finally {
@@ -471,3 +479,8 @@ async function submitFxRemix() {
     btn.style.opacity = "1";
   }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateUserHeader();
+  loadStyles();
+});
