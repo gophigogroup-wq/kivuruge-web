@@ -515,7 +515,7 @@ async function postRemixToFeed() {
       throw new Error(data.detail || `Error ${resp.status}`);
     }
 
-    statusEl.textContent = "✅ Imeingia kwenye Feed! Inafungua...";
+    statusEl.textContent = "✅ Imeingia kwenye Feed! Inafungua..."; 
     if (document.getElementById("remixCaptionInput")) {
       document.getElementById("remixCaptionInput").value = "";
     }
