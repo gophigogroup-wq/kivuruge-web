@@ -479,7 +479,57 @@ async function submitFxRemix() {
     btn.style.opacity = "1";
   }
 }
+let lastRemixUrl = "";
 
+async function postRemixToFeed() {
+  if (!activeRemixStyleId || !lastRemixUrl) return;
+  const token = getToken();
+  const statusEl = document.getElementById("remixStatus");
+  const postBtn = document.getElementById("postRemixBtn");
+  const caption = (document.getElementById("remixCaptionInput")?.value || "").trim();
+
+  if (!token) {
+    statusEl.textContent = "Ingia kwanza (Login) ili u-post remix kwenye feed.";
+    return;
+  }
+
+  postBtn.disabled = true;
+  postBtn.style.opacity = "0.65";
+  statusEl.textContent = "🚀 Inapakia remix yako kwenye feed...";
+
+  try {
+    const fd = new FormData();
+    fd.append("style_id", activeRemixStyleId);
+    fd.append("remix_url", lastRemixUrl);
+    fd.append("caption", caption);
+    fd.append("speed", activeRemixSpeed);
+    fd.append("vibe", activeRemixVibe);
+
+    const resp = await fetch(`${API_BASE}/v1/remixes/publish`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: fd,
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error(data.detail || `Error ${resp.status}`);
+    }
+
+    statusEl.textContent = "✅ Imeingia kwenye Feed! Inafungua...";
+    if (document.getElementById("remixCaptionInput")) {
+      document.getElementById("remixCaptionInput").value = "";
+    }
+    setTimeout(() => {
+      closeRemixModal();
+      loadStyles();
+    }, 900);
+  } catch (err) {
+    statusEl.textContent = `❌ ${err.message}`;
+  } finally {
+    postBtn.disabled = false;
+    postBtn.style.opacity = "1";
+  }
+}
 document.addEventListener("DOMContentLoaded", () => {
   updateUserHeader();
   loadStyles();
