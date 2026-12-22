@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
 let chatPollTimer = null;
-
+ 
 function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
 }
@@ -482,14 +482,9 @@ async function submitFxRemix() {
 let lastRemixUrl = "";
 
 async function postRemixToFeed() {
-  if (!activeRemixStyleId || !lastRemixUrl) return;
-  const token = getToken();
-  const statusEl = document.getElementById("remixStatus");
-  const postBtn = document.getElementById("postRemixBtn");
-  const caption = (document.getElementById("remixCaptionInput")?.value || "").trim();
-
-  if (!token) {
-    statusEl.textContent = "Ingia kwanza (Login) ili u-post remix kwenye feed.";
+  const videoUrl = lastRemixUrl || document.getElementById("remixPreviewVideo")?.src || "";
+  if (!activeRemixStyleId || !videoUrl) {
+    alert("Vuruga video kwanza ili iweze ku-post kwenye feed.");
     return;
   }
 
@@ -500,7 +495,7 @@ async function postRemixToFeed() {
   try {
     const fd = new FormData();
     fd.append("style_id", activeRemixStyleId);
-    fd.append("remix_url", lastRemixUrl);
+    fd.append("remix_url", videoUrl);
     fd.append("caption", caption);
     fd.append("speed", activeRemixSpeed);
     fd.append("vibe", activeRemixVibe);
