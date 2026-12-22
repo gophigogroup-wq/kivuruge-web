@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
-let chatPollTimer = null;
+let chatPollTimer = null; 
  
 function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
@@ -483,14 +483,26 @@ let lastRemixUrl = "";
 
 async function postRemixToFeed() {
   const videoUrl = lastRemixUrl || document.getElementById("remixPreviewVideo")?.src || "";
+  const token = getToken();
+  const statusEl = document.getElementById("remixStatus");
+  const postBtn = document.getElementById("postRemixBtn");
+  const caption = (document.getElementById("remixCaptionInput")?.value || "").trim();
+
   if (!activeRemixStyleId || !videoUrl) {
-    alert("Vuruga video kwanza ili iweze ku-post kwenye feed.");
+    if (statusEl) statusEl.textContent = "Vuruga video kwanza ili iweze ku-post kwenye feed.";
     return;
   }
 
-  postBtn.disabled = true;
-  postBtn.style.opacity = "0.65";
-  statusEl.textContent = "🚀 Inapakia remix yako kwenye feed...";
+  if (!token) {
+    if (statusEl) statusEl.textContent = "Ingia kwanza (Login) ili u-post remix kwenye feed.";
+    return;
+  }
+
+  if (postBtn) {
+    postBtn.disabled = true;
+    postBtn.style.opacity = "0.65";
+  }
+  if (statusEl) statusEl.textContent = "🚀 Inapakia remix yako kwenye feed...";
 
   try {
     const fd = new FormData();
@@ -510,22 +522,19 @@ async function postRemixToFeed() {
       throw new Error(data.detail || `Error ${resp.status}`);
     }
 
-    statusEl.textContent = "✅ Imeingia kwenye Feed! Inafungua..."; 
-    if (document.getElementById("remixCaptionInput")) {
-      document.getElementById("remixCaptionInput").value = "";
-    }
+    if (statusEl) statusEl.textContent = "✅ Imeingia kwenye Feed! Inafungua...";
+    const capEl = document.getElementById("remixCaptionInput");
+    if (capEl) capEl.value = "";
     setTimeout(() => {
       closeRemixModal();
       loadStyles();
     }, 900);
   } catch (err) {
-    statusEl.textContent = `❌ ${err.message}`;
+    if (statusEl) statusEl.textContent = `❌ ${err.message}`;
   } finally {
-    postBtn.disabled = false;
-    postBtn.style.opacity = "1";
+    if (postBtn) {
+      postBtn.disabled = false;
+      postBtn.style.opacity = "1";
+    }
   }
 }
-document.addEventListener("DOMContentLoaded", () => {
-  updateUserHeader();
-  loadStyles();
-});
