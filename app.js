@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
 let chatPollTimer = null;  
-   
+    
 function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
 }
@@ -487,15 +487,32 @@ async function submitFxRemix() {
     btn.style.opacity = "1";
   }
 }
-let lastRemixUrl = "";
+
+window.lastRemixUrl = "";
 
 async function postRemixToFeed() {
+  const token = getToken();
+  const statusEl = document.getElementById("remixStatus");
+  const postBtn = document.getElementById("postRemixBtn");
   const videoEl = document.getElementById("remixPreviewVideo");
-  const newVideoUrl = window.lastRemixUrl || (videoEl ? videoEl.src : "");
-  // Hakikisha payload inayoenda /v1/remixes/publish inatumia newVideoUrl
-  ...
-}
-}
+  const videoUrl = window.lastRemixUrl || (videoEl ? videoEl.src : "");
+  const caption = (document.getElementById("remixCaptionInput")?.value || "").trim();
+
+  if (!token) {
+    if (statusEl) statusEl.textContent = "Ingia kwanza (Login) ili u-post.";
+    return;
+  }
+  if (!videoUrl) {
+    if (statusEl) statusEl.textContent = "Hakuna video ya ku-post. Tengeneza remix kwanza.";
+    return;
+  }
+
+  if (postBtn) {
+    postBtn.disabled = true;
+    postBtn.style.opacity = "0.65";
+  }
+  if (statusEl) statusEl.textContent = "🚀 Inaweka video kwenye Feed...";
+
   try {
     const fd = new FormData();
     fd.append("style_id", activeRemixStyleId);
