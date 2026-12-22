@@ -7,7 +7,7 @@ function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
 }
 
-function openModal(id) { 
+function openModal(id) {  
   const el = document.getElementById(id);
   if (el) el.style.display = "flex";
 }
