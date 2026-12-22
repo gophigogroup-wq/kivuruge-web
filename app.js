@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
-let chatPollTimer = null; 
+let chatPollTimer = null;  
    
 function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
@@ -490,28 +490,11 @@ async function submitFxRemix() {
 let lastRemixUrl = "";
 
 async function postRemixToFeed() {
-  const videoUrl = lastRemixUrl || document.getElementById("remixPreviewVideo")?.src || "";
-  const token = getToken();
-  const statusEl = document.getElementById("remixStatus");
-  const postBtn = document.getElementById("postRemixBtn");
-  const caption = (document.getElementById("remixCaptionInput")?.value || "").trim();
-
-  if (!activeRemixStyleId || !videoUrl) {
-    if (statusEl) statusEl.textContent = "Vuruga video kwanza ili iweze ku-post kwenye feed.";
-    return;
-  }
-
-  if (!token) {
-    if (statusEl) statusEl.textContent = "Ingia kwanza (Login) ili u-post remix kwenye feed.";
-    return;
-  }
-
-  if (postBtn) {
-    postBtn.disabled = true;
-    postBtn.style.opacity = "0.65";
-  }
-  if (statusEl) statusEl.textContent = "🚀 Inapakia remix yako kwenye feed...";
-
+  const videoEl = document.getElementById("remixPreviewVideo");
+  const newVideoUrl = window.lastRemixUrl || (videoEl ? videoEl.src : "");
+  // Hakikisha payload inayoenda /v1/remixes/publish inatumia newVideoUrl
+  ...
+}
   try {
     const fd = new FormData();
     fd.append("style_id", activeRemixStyleId);
