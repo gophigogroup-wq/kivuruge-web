@@ -7,7 +7,7 @@ function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
 }
 
-function openModal(id) {
+function openModal(id) { 
   const el = document.getElementById(id);
   if (el) el.style.display = "flex";
 }
@@ -455,6 +455,8 @@ async function submitFxRemix() {
     fd.append("style_id", activeRemixStyleId);
     fd.append("speed", activeRemixSpeed);
     fd.append("vibe", activeRemixVibe);
+    const capText = (document.getElementById("remixCaptionInput")?.value || "").trim();
+    fd.append("caption", capText);
 
     const resp = await fetch(`${API_BASE}/v1/remixes/fx`, {
       method: "POST",
