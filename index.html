@@ -13,7 +13,7 @@
     :root {
       --bg: #09090B;
       --surface: #121216;
-      --surface-2: #18181F;
+      --surface-2: #18181F; 
       --border: rgba(255, 255, 255, 0.08);
       --border-gold: rgba(245, 158, 11, 0.28);
       --flame: #FF5A1F;
@@ -876,7 +876,10 @@
         <button type="button" class="vibe-chip" data-vibe="bw" onclick="selectRemixVibe('bw', this)">Noir B&W</button>
       </div>
     </div>
-
+    <div style="margin-bottom:14px;">
+  <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Andika Caption / Jina la Remix (Hiari)</label>
+  <input id="remixCaptionInput" type="text" maxlength="60" placeholder="Mfano: Team Kariakoo wametisha! 🔥" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; font-size:13px; box-sizing:border-box;">
+</div>
     <button id="remixSubmitBtn" onclick="submitFxRemix()" style="width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg,#FF6B35,#FFB703); color:#111; font-weight:800; font-size:15px; cursor:pointer;">
       ⚡ Vuruga Sasa (<span id="remixPrice">15</span> Coins)
     </button>
@@ -887,6 +890,9 @@
       <video id="remixPreviewVideo" controls playsinline autoplay loop style="width:100%; max-height:260px; border-radius:14px; background:#000;"></video>
       <a id="remixDownloadLink" href="#" target="_blank" style="display:block; text-align:center; margin-top:10px; padding:11px; border-radius:12px; background:rgba(255,255,255,0.1); color:#fff; text-decoration:none; font-weight:700; font-size:13px;">
         ⬇️ Download / Fungua Video Mpya
+        <button id="postRemixBtn" type="button" onclick="postRemixToFeed()" style="width:100%; margin-top:8px; padding:12px; border:none; border-radius:12px; background:linear-gradient(90deg,#10B981,#059669); color:#fff; font-weight:800; font-size:14px; cursor:pointer;">
+  🚀 Post to Feed (Kivuruge)
+</button>
       </a>
     </div>
   </div>
