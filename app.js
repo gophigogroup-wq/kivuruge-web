@@ -400,3 +400,83 @@ document.addEventListener("DOMContentLoaded", () => {
   updateUserHeader();
   loadStyles();
 });
+let activeRemixStyleId = null;
+let activeRemixSpeed = "normal";
+let activeRemixVibe = "original";
+
+function openRemixModal(styleId, title, price = 15) {
+  activeRemixStyleId = styleId;
+  activeRemixSpeed = "normal";
+  activeRemixVibe = "original";
+
+  document.getElementById("remixStyleTitle").textContent = title || "Kivuruge Style";
+  document.getElementById("remixPrice").textContent = price;
+  document.getElementById("remixStatus").textContent = "";
+  document.getElementById("remixResultBox").style.display = "none";
+
+  document.querySelectorAll(".remix-chip").forEach(b => b.classList.toggle("active", b.dataset.speed === "normal"));
+  document.querySelectorAll(".vibe-chip").forEach(b => b.classList.toggle("active", b.dataset.vibe === "original"));
+
+  document.getElementById("remixModal").style.display = "flex";
+}
+
+function closeRemixModal() {
+  document.getElementById("remixModal").style.display = "none";
+}
+
+function selectRemixSpeed(speed, btn) {
+  activeRemixSpeed = speed;
+  document.querySelectorAll(".remix-chip").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function selectRemixVibe(vibe, btn) {
+  activeRemixVibe = vibe;
+  document.querySelectorAll(".vibe-chip").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+async function submitFxRemix() {
+  if (!activeRemixStyleId) return;
+  const token = localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
+  const statusEl = document.getElementById("remixStatus");
+  const btn = document.getElementById("remixSubmitBtn");
+
+  if (!token) {
+    statusEl.textContent = "Ingia kwanza (Login) ili uvuruge hii style.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.style.opacity = "0.65";
+  statusEl.textContent = "⏳ Inavuruga video na FFmpeg... subiri sekunde chache.";
+
+  try {
+    const fd = new FormData();
+    fd.append("style_id", activeRemixStyleId);
+    fd.append("speed", activeRemixSpeed);
+    fd.append("vibe", activeRemixVibe);
+
+    const apiBase = (typeof API_BASE !== "undefined") ? API_BASE : "https://api.kivuruge.co.tz";
+    const resp = await fetch(`${apiBase}/v1/remixes/fx`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: fd,
+    });
+
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error(data.detail || `Error ${resp.status}`);
+    }
+
+    statusEl.textContent = `✅ Imekamilika! Umelipa ${data.coins_spent} Coins (Creator royalty: ${data.creator_royalty} Coins).`;
+    document.getElementById("remixPreviewVideo").src = data.remix_url;
+    document.getElementById("remixDownloadLink").href = data.remix_url;
+    document.getElementById("remixResultBox").style.display = "block";
+  } catch (err) {
+    statusEl.textContent = `❌ ${err.message}`;
+  } finally {
+    btn.disabled = false;
+    btn.style.opacity = "1";
+  }
+}
