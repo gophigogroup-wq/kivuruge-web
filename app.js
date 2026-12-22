@@ -1,6 +1,6 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
-let currentCategory = "all";
+let currentCategory = "all"; 
 let chatPollTimer = null; 
 
 function getToken() {
@@ -179,18 +179,10 @@ async function loadStyles(category = currentCategory) {
               ? `<video src="${s.preview_video_url}" controls loop muted playsinline preload="metadata"></video>`
               : `<div style="height:100%;display:grid;place-items:center;color:#71717A;">Preview Processing</div>`}
           </div>
-
-          <div class="style-card-footer">
+            <div class="style-card-footer">
             <div class="royalty-stat">🔥 <strong>${copies}</strong> Remixes • <strong>${(copies * price).toLocaleString()}</strong> Coins Earned</div>
-            <button class="use-style-btn" onclick="openWalletModal()">Use Style</button>
+            <button class="use-style-btn" onclick="openRemixModal('${s.id}', '${String(s.title || '').replace(/'/g, '')}', ${price})">⚡ Vuruga Hii</button>
           </div>
-        </article>
-      `;
-    }).join("");
-  } catch (e) {
-    feed.innerHTML = `<div class="hero-card" style="text-align:center;">Connecting to Kivuruge edge...</div>`;
-  }
-}
 
 async function publishNewStyle() {
   const token = getToken();
