@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sw" class="dark">
 <head>
-  <meta charset="UTF-8" /> 
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Kivuruge Admin — Matukio Rasmi</title>
@@ -73,11 +73,12 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Admin Secret / Token</label>
+        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Admin Password</label>
         <input
-          id="adminToken"
+          id="adminPassword"
           type="password"
-          placeholder="Acha wazi kama ume-login kama admin..."
+          required
+          placeholder="Weka Password ya Admin (kutoka Render)..."
           class="w-full bg-[#1A1A22] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
         />
       </div>
@@ -120,14 +121,13 @@
       const title = document.getElementById("adminTitle").value.trim();
       const category = document.getElementById("adminCategory").value;
       const coinPrice = document.getElementById("adminPrice").value;
-      const customToken = document.getElementById("adminToken").value.trim();
+      const adminPassword = document.getElementById("adminPassword").value.trim();
       const file = document.getElementById("adminVideo").files[0];
       const statusEl = document.getElementById("adminStatus");
       const btn = document.getElementById("adminSubmitBtn");
 
-     const token = customToken;
-      if (!token) {
-        statusEl.textContent = "❌ Tafadhali weka Admin Token au ingia (Login) kwanza kwenye ukurasa mkuu.";
+      if (!adminPassword) {
+        statusEl.textContent = "❌ Weka Password ya Admin kwanza.";
         return;
       }
       if (!title || !file) {
@@ -161,12 +161,11 @@
         fd.append("title", title);
         fd.append("category", category);
         fd.append("coin_price", coinPrice);
-        fd.append("is_official", "true");
+        fd.append("admin_password", adminPassword);
         fd.append("file", file);
 
-        const res = await fetch(`${API_BASE}/v1/styles/upload-direct`, {
+        const res = await fetch(`${API_BASE}/v1/styles/admin-upload`, {
           method: "POST",
-          headers: { "Authorization": `Bearer ${token}` },
           body: fd
         });
 
