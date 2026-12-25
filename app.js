@@ -1,6 +1,6 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
-let currentCategory = "all";
+let currentCategory = "all"; 
 let currentFeedSource = "official";
 let chatPollTimer = null;
 
@@ -584,7 +584,7 @@ async function submitFxRemix() {
       throw new Error(data.detail || `Error ${resp.status}`);
     }
 
-    statusEl.textContent = `✅ Imekamilika! Umelipa ${data.coins_spent} Coins (Creator royalty: ${data.creator_royalty} Coins).`;
+    statusEl.textContent = `✅ Imekamilika (AI: ${data.ai_status})! Umelipa ${data.coins_spent} Coins (Creator royalty: ${data.creator_royalty} Coins).`;
     window.lastRemixUrl = data.remix_url;
     document.getElementById("remixPreviewVideo").src = data.remix_url;
     document.getElementById("remixDownloadLink").href = data.remix_url;
