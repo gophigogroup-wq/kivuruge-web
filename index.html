@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">   
-<head> 
+<html lang="en" class="dark">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090B" />
@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { 
+    :root {
       --bg: #09090B;
       --surface: #121216;
-      --surface-2: #18181F; 
+      --surface-2: #18181F;
       --border: rgba(255, 255, 255, 0.08);
       --border-gold: rgba(245, 158, 11, 0.28);
       --flame: #FF5A1F;
@@ -37,7 +37,6 @@
       overflow-x: hidden;
     }
 
-    /* Top Glass Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -127,7 +126,6 @@
       box-shadow: 0 4px 16px rgba(255, 90, 31, 0.3);
     }
 
-    /* Category Filter Strip */
     .cat-strip {
       max-width: 560px;
       margin: 0 auto;
@@ -160,14 +158,12 @@
       box-shadow: 0 4px 14px rgba(255, 90, 31, 0.28);
     }
 
-    /* Main Container */
     .container {
       max-width: 560px;
       margin: 0 auto;
       padding: 8px 16px 24px;
     }
 
-    /* Hero Banner */
     .hero-card {
       position: relative;
       border-radius: 22px;
@@ -248,7 +244,6 @@
       cursor: pointer;
     }
 
-    /* Style Feed Cards */
     .style-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -382,7 +377,6 @@
       cursor: pointer;
     }
 
-    /* Skeleton Shimmer */
     .skeleton-card {
       height: 360px;
       border-radius: 24px;
@@ -398,7 +392,6 @@
       100% { background-position: -200% 0; }
     }
 
-    /* Floating Single-Row Bottom Dock */
     .bottom-dock {
       position: fixed;
       bottom: 14px;
@@ -466,7 +459,6 @@
       box-shadow: 0 0 8px #22C55E;
     }
 
-    /* Modals & Drawers */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -600,7 +592,6 @@
       min-height: 18px;
     }
 
-    /* Chat Drawer */
     .chat-box {
       height: 310px;
       overflow-y: auto;
@@ -628,6 +619,22 @@
       padding: 5px 9px;
       font-size: 16px;
       cursor: pointer;
+    }
+
+    .remix-chip, .vibe-chip {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      color: #ddd;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .remix-chip.active, .vibe-chip.active {
+      border-color: #FF9933;
+      background: rgba(255,153,51,0.22);
+      color: #fff;
     }
   </style>
 </head>
@@ -815,7 +822,7 @@
     </div>
   </div>
 
-  <!-- Live Community Chat Drawer (30-Word Max) -->
+  <!-- Live Community Chat Drawer -->
   <div id="chatDrawer" class="modal-backdrop" onclick="if(event.target===this)closeChatDrawer()">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -842,81 +849,89 @@
     </div>
   </div>
 
+  <!-- KIVURUGE REMIX STUDIO DRAWER -->
+  <div id="remixModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); backdrop-filter:blur(10px); z-index:9999; align-items:flex-end; justify-content:center;">
+    <div style="width:100%; max-width:480px; background:#111115; border:1px solid rgba(255,153,51,0.35); border-radius:24px 24px 0 0; padding:20px; color:#fff; box-shadow:0 -12px 40px rgba(0,0,0,0.6); max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <div style="font-size:18px; font-weight:800; color:#FF9933;">⚡ Kivuruge Remix Studio</div>
+          <div id="remixStyleTitle" style="font-size:13px; color:#aaa;">Chagua style & vibe</div>
+        </div>
+        <button onclick="closeRemixModal()" style="background:rgba(255,255,255,0.08); border:none; color:#fff; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer;">×</button>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Kasi ya Dance (Speed)</label>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
+          <button type="button" class="remix-chip" data-speed="slow" onclick="selectRemixSpeed('slow', this)">Slow-Mo</button>
+          <button type="button" class="remix-chip active" data-speed="normal" onclick="selectRemixSpeed('normal', this)">1x</button>
+          <button type="button" class="remix-chip" data-speed="hype" onclick="selectRemixSpeed('hype', this)">Hype</button>
+          <button type="button" class="remix-chip" data-speed="chaos" onclick="selectRemixSpeed('chaos', this)">Chaos</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Vibe & Rangi (Scene FX)</label>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+          <button type="button" class="vibe-chip active" data-vibe="original" onclick="selectRemixVibe('original', this)">Original</button>
+          <button type="button" class="vibe-chip" data-vibe="gold" onclick="selectRemixVibe('gold', this)">Royal Gold</button>
+          <button type="button" class="vibe-chip" data-vibe="night" onclick="selectRemixVibe('night', this)">Kariakoo Night</button>
+          <button type="button" class="vibe-chip" data-vibe="sunset" onclick="selectRemixVibe('sunset', this)">Kigamboni Sunset</button>
+          <button type="button" class="vibe-chip" data-vibe="vhs" onclick="selectRemixVibe('vhs', this)">90s VHS</button>
+          <button type="button" class="vibe-chip" data-vibe="bw" onclick="selectRemixVibe('bw', this)">Noir B&W</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Weka Picha Yako / ya Rafiki (Selfie - AI Replace, Hiari)</label>
+        <input id="remixSelfieInput" type="file" accept="image/*" style="width:100%; padding:9px; border-radius:10px; border:1px dashed rgba(255,153,51,0.5); background:rgba(255,153,51,0.06); color:#fff; font-size:12px; box-sizing:border-box;">
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Andika Caption / Jina la Remix (Hiari)</label>
+        <input id="remixCaptionInput" type="text" maxlength="60" placeholder="Mfano: Team Kariakoo wametisha! 🔥" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; font-size:13px; box-sizing:border-box;">
+      </div>
+
+      <!-- VURUGA RAFIKI MODE -->
+      <div id="vuruga-rafiki-box" style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.35); border-radius:14px; padding:12px; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <span style="color:#FBBF24; font-weight:800; font-size:13px;">😂 Vuruga Rafiki Mode</span>
+          <span style="color:#A1A1AA; font-size:11px;">Hiari</span>
+        </div>
+        <input id="friend-name-input" type="text" maxlength="25" placeholder="Andika jina la rafiki (mf. Juma)..." style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid #3f3f46; background:#18181b; color:#fff; font-size:13px; margin-bottom:8px; box-sizing:border-box;" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button type="button" class="roast-btn" data-preset="bosi" onclick="selectRoastPreset('bosi', this)" style="padding:8px; border-radius:10px; border:1px solid #3f3f46; background:#27272a; color:#e4e4e7; font-size:12px; font-weight:700; cursor:pointer;">😎 Bosi wa Mtaa</button>
+          <button type="button" class="roast-btn" data-preset="shoo" onclick="selectRoastPreset('shoo', this)" style="padding:8px; border-radius:10px; border:1px solid #3f3f46; background:#27272a; color:#e4e4e7; font-size:12px; font-weight:700; cursor:pointer;">🔥 Mcheza Shoo</button>
+          <button type="button" class="roast-btn" data-preset="vip" onclick="selectRoastPreset('vip', this)" style="padding:8px; border-radius:10px; border:1px solid #3f3f46; background:#27272a; color:#e4e4e7; font-size:12px; font-weight:700; cursor:pointer;">👑 VIP wa Harusi</button>
+          <button type="button" class="roast-btn" data-preset="mkimbizi" onclick="selectRoastPreset('mkimbizi', this)" style="padding:8px; border-radius:10px; border:1px solid #3f3f46; background:#27272a; color:#e4e4e7; font-size:12px; font-weight:700; cursor:pointer;">🏃 Kasi ya Ajabu</button>
+        </div>
+      </div>
+
+      <button id="remixSubmitBtn" onclick="submitFxRemix()" style="width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg,#FF6B35,#FFB703); color:#111; font-weight:800; font-size:15px; cursor:pointer;">
+        ⚡ Vuruga Sasa (<span id="remixPrice">15</span> Coins)
+      </button>
+
+      <div id="remixStatus" style="margin-top:12px; font-size:13px; color:#FFB703; text-align:center;"></div>
+
+      <div id="remixResultBox" style="display:none; margin-top:14px;">
+        <video id="remixPreviewVideo" controls playsinline autoplay loop style="width:100%; max-height:220px; border-radius:14px; background:#000;"></video>
+
+        <button id="whatsapp-share-btn" type="button" style="display:none; width:100%; margin-top:10px; padding:12px; border:none; border-radius:12px; background:#16A34A; color:#fff; font-weight:800; font-size:14px; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
+          <span>📲</span>
+          <span>Mtumie WhatsApp (Amepigwa!)</span>
+        </button>
+
+        <a id="remixDownloadLink" href="#" target="_blank" style="display:block; text-align:center; margin-top:8px; padding:10px; border-radius:12px; background:rgba(255,255,255,0.1); color:#fff; text-decoration:none; font-weight:700; font-size:13px;">
+          ⬇️ Download / Fungua Video Mpya
+        </a>
+
+        <button id="postRemixBtn" type="button" onclick="postRemixToFeed()" style="width:100%; margin-top:8px; padding:12px; border:none; border-radius:12px; background:linear-gradient(90deg,#10B981,#059669); color:#fff; font-weight:800; font-size:14px; cursor:pointer;">
+          🚀 Post to Feed (Kivuruge)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="/app.js"></script>
 </body>
-<!-- KIVURUGE REMIX STUDIO DRAWER -->
-<div id="remixModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); backdrop-filter:blur(10px); z-index:9999; align-items:flex-end; justify-content:center;">
-  <div style="width:100%; max-width:480px; background:#111115; border:1px solid rgba(255,153,51,0.35); border-radius:24px 24px 0 0; padding:20px; color:#fff; box-shadow:0 -12px 40px rgba(0,0,0,0.6);">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <div>
-        <div style="font-size:18px; font-weight:800; color:#FF9933;">⚡ Kivuruge Remix Studio</div>
-        <div id="remixStyleTitle" style="font-size:13px; color:#aaa;">Chagua style & vibe</div>
-      </div>
-      <button onclick="closeRemixModal()" style="background:rgba(255,255,255,0.08); border:none; color:#fff; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer;">×</button>
-    </div>
-
-    <div style="margin-bottom:14px;">
-      <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Kasi ya Dance (Speed)</label>
-      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
-        <button type="button" class="remix-chip" data-speed="slow" onclick="selectRemixSpeed('slow', this)">Slow-Mo</button>
-        <button type="button" class="remix-chip active" data-speed="normal" onclick="selectRemixSpeed('normal', this)">1x</button>
-        <button type="button" class="remix-chip" data-speed="hype" onclick="selectRemixSpeed('hype', this)">Hype</button>
-        <button type="button" class="remix-chip" data-speed="chaos" onclick="selectRemixSpeed('chaos', this)">Chaos</button>
-      </div>
-    </div>
-
-    <div style="margin-bottom:16px;">
-      <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Vibe & Rangi (Scene FX)</label>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
-        <button type="button" class="vibe-chip active" data-vibe="original" onclick="selectRemixVibe('original', this)">Original</button>
-        <button type="button" class="vibe-chip" data-vibe="gold" onclick="selectRemixVibe('gold', this)">Royal Gold</button>
-        <button type="button" class="vibe-chip" data-vibe="night" onclick="selectRemixVibe('night', this)">Kariakoo Night</button>
-        <button type="button" class="vibe-chip" data-vibe="sunset" onclick="selectRemixVibe('sunset', this)">Kigamboni Sunset</button>
-        <button type="button" class="vibe-chip" data-vibe="vhs" onclick="selectRemixVibe('vhs', this)">90s VHS</button>
-        <button type="button" class="vibe-chip" data-vibe="bw" onclick="selectRemixVibe('bw', this)">Noir B&W</button>
-      </div>
-    </div>
-    <div style="margin-bottom:14px;">
-      <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Weka Picha Yako (Selfie - AI Face Swap, Hiari)</label>
-      <input id="remixSelfieInput" type="file" accept="image/*" style="width:100%; padding:9px; border-radius:10px; border:1px dashed rgba(255,153,51,0.5); background:rgba(255,153,51,0.06); color:#fff; font-size:12px; box-sizing:border-box;">
-    </div>
-    <div style="margin-bottom:14px;">
-  <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Andika Caption / Jina la Remix (Hiari)</label>
-  <input id="remixCaptionInput" type="text" maxlength="60" placeholder="Mfano: Team Kariakoo wametisha! 🔥" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; font-size:13px; box-sizing:border-box;">
-</div>
-    <button id="remixSubmitBtn" onclick="submitFxRemix()" style="width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg,#FF6B35,#FFB703); color:#111; font-weight:800; font-size:15px; cursor:pointer;">
-      ⚡ Vuruga Sasa (<span id="remixPrice">15</span> Coins)
-    </button>
-
-    <div id="remixStatus" style="margin-top:12px; font-size:13px; color:#FFB703; text-align:center;"></div>
-
-   <div id="remixResultBox" style="display:none; margin-top:14px;">
-      <video id="remixPreviewVideo" controls playsinline autoplay loop style="width:100%; max-height:220px; border-radius:14px; background:#000;"></video>
-      
-      <a id="remixDownloadLink" href="#" target="_blank" style="display:block; text-align:center; margin-top:10px; padding:10px; border-radius:12px; background:rgba(255,255,255,0.1); color:#fff; text-decoration:none; font-weight:700; font-size:13px;">
-        ⬇️ Download / Fungua Video Mpya
-      </a>
-
-      <button id="postRemixBtn" type="button" onclick="postRemixToFeed()" style="width:100%; margin-top:8px; padding:12px; border:none; border-radius:12px; background:linear-gradient(90deg,#10B981,#059669); color:#fff; font-weight:800; font-size:14px; cursor:pointer;">
-        🚀 Post to Feed (Kivuruge)
-      </button>
-    </div>
-
-<style>
-  .remix-chip, .vibe-chip {
-    padding: 9px 6px;
-    border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.05);
-    color: #ddd;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .remix-chip.active, .vibe-chip.active {
-    border-color: #FF9933;
-    background: rgba(255,153,51,0.22);
-    color: #fff;
-  }
-</style>
 </html>
