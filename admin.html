@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sw" class="dark">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Kivuruge Admin — Matukio Rasmi</title>
@@ -125,7 +125,7 @@
       const statusEl = document.getElementById("adminStatus");
       const btn = document.getElementById("adminSubmitBtn");
 
-      const token = customToken || localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
+     const token = customToken;
       if (!token) {
         statusEl.textContent = "❌ Tafadhali weka Admin Token au ingia (Login) kwanza kwenye ukurasa mkuu.";
         return;
