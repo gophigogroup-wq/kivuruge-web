@@ -604,3 +604,103 @@ window.lastRemixUrl = "";
 async function postRemixToFeed() {
   const token = getToken();
   const statusEl = document
+const postBtn = document.getElementById("postRemixBtn");
+  const videoEl = document.getElementById("remixPreviewVideo");
+  const videoUrl = window.lastRemixUrl || (videoEl ? videoEl.src : "");
+  const caption = (document.getElementById("remixCaptionInput")?.value || "").trim();
+
+  if (!token) {
+    if (statusEl) statusEl.textContent = "Ingia kwanza (Login) ili u-post.";
+    return;
+  }
+  if (!videoUrl) {
+    if (statusEl) statusEl.textContent = "Hakuna video ya ku-post. Tengeneza remix kwanza.";
+    return;
+  }
+
+  if (postBtn) {
+    postBtn.disabled = true;
+    postBtn.style.opacity = "0.65";
+  }
+  if (statusEl) statusEl.textContent = "🚀 Inaweka video kwenye Feed...";
+
+  try {
+    const fd = new FormData();
+    fd.append("style_id", activeRemixStyleId);
+    fd.append("remix_url", videoUrl);
+    fd.append("caption", caption);
+    fd.append("speed", activeRemixSpeed);
+    fd.append("vibe", activeRemixVibe);
+
+    const resp = await fetch(`${API_BASE}/v1/remixes/publish`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: fd,
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error(data.detail || `Error ${resp.status}`);
+    }
+
+    if (statusEl) statusEl.textContent = "✅ Imeingia kwenye Feed! Inafungua...";
+    const capEl = document.getElementById("remixCaptionInput");
+    if (capEl) capEl.value = "";
+    setTimeout(() => {
+      closeRemixModal();
+      loadStyles();
+    }, 900);
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `❌ ${err.message}`;
+  } finally {
+    if (postBtn) {
+      postBtn.disabled = false;
+      postBtn.style.opacity = "1";
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateUserHeader();
+  loadStyles(currentCategory, currentFeedSource);
+});
+
+async function setShabiki(styleId, isShabiki) {
+  const token = getToken();
+  if (!token) {
+    openModal("authModal");
+    return;
+  }
+
+  const countEl = document.getElementById(`shabiki-count-${styleId}`);
+  const yesBtn = document.getElementById(`shabiki-yes-${styleId}`);
+  const noBtn = document.getElementById(`shabiki-no-${styleId}`);
+
+  try {
+    const fd = new FormData();
+    fd.append("is_shabiki", isShabiki ? "true" : "false");
+
+    const res = await fetch(`${API_BASE}/v1/styles/${styleId}/shabiki`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}` },
+      body: fd
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.warn(data.detail || "Shabiki update failed");
+      return;
+    }
+
+    if (countEl && typeof data.shabiki_count === "number") {
+      countEl.textContent = data.shabiki_count;
+    }
+
+    if (yesBtn && noBtn) {
+      yesBtn.style.background = isShabiki ? "#22C55E" : "rgba(34,197,94,0.12)";
+      yesBtn.style.color = isShabiki ? "#09090B" : "#4ADE80";
+      noBtn.style.background = !isShabiki ? "#EF4444" : "rgba(239,68,68,0.12)";
+      noBtn.style.color = !isShabiki ? "#FFFFFF" : "#F87171";
+    }
+  } catch (e) {
+    console.warn("Shabiki network error:", e);
+  }
+}
