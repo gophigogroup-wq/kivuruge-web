@@ -83,7 +83,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Video ya Tukio (MP4 / MOV, 5–8 sec)</label>
+        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Video ya Tukio / Wimbo (MP4 / MOV, Max 30 sec)</label>
         <input
           id="adminVideo"
           type="file"
@@ -132,6 +132,23 @@
       }
       if (!title || !file) {
         statusEl.textContent = "❌ Jina na video vinahitajika.";
+        return;
+      }
+
+      // Hakiki urefu wa video (Max 30 seconds)
+      const isValidDuration = await new Promise((resolve) => {
+        const tempVideo = document.createElement("video");
+        tempVideo.preload = "metadata";
+        tempVideo.onloadedmetadata = () => {
+          URL.revokeObjectURL(tempVideo.src);
+          resolve(tempVideo.duration <= 30.5);
+        };
+        tempVideo.onerror = () => resolve(true);
+        tempVideo.src = URL.createObjectURL(file);
+      });
+
+      if (!isValidDuration) {
+        statusEl.textContent = "❌ Video inazidi sekunde 30. Tafadhali kata iwe sekunde 30 au pungufu.";
         return;
       }
 
