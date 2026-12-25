@@ -204,6 +204,21 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
               <div>
                 <div class="style-title">${s.title}</div>
                 <div class="creator-sub">@${handle} • Founding Creator</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+                  <span style="font-size:11px;color:#FCD34D;font-weight:700;">
+                    Shabiki (<span id="shabiki-count-${s.id}">${s.shabiki_count || 0}</span>)
+                  </span>
+                  <button type="button" id="shabiki-yes-${s.id}" onclick="setShabiki('${s.id}', true)"
+                    style="padding:2px 7px;border-radius:8px;border:1px solid #22C55E;background:rgba(34,197,94,0.12);color:#4ADE80;font-size:11px;font-weight:800;cursor:pointer;"
+                    title="Kuwa Shabiki (1 TZS)">
+                    ✅
+                  </button>
+                  <button type="button" id="shabiki-no-${s.id}" onclick="setShabiki('${s.id}', false)"
+                    style="padding:2px 7px;border-radius:8px;border:1px solid #EF4444;background:rgba(239,68,68,0.12);color:#F87171;font-size:11px;font-weight:800;cursor:pointer;"
+                    title="Ondoka / Si Shabiki">
+                    ❌
+                  </button>
+                </div>
               </div>
             </div>
             <div class="price-tag">🪙 ${price} Coins</div>
@@ -648,3 +663,44 @@ document.addEventListener("DOMContentLoaded", () => {
   updateUserHeader();
   loadStyles(currentCategory, currentFeedSource);
 });
+
+async function setShabiki(styleId, isShabiki) {
+  const token = getToken();
+  if (!token) {
+    openModal("authModal");
+    return;
+  }
+
+  const countEl = document.getElementById(`shabiki-count-${styleId}`);
+  const yesBtn = document.getElementById(`shabiki-yes-${styleId}`);
+  const noBtn = document.getElementById(`shabiki-no-${styleId}`);
+
+  try {
+    const fd = new FormData();
+    fd.append("is_shabiki", isShabiki ? "true" : "false");
+
+    const res = await fetch(`${API_BASE}/v1/styles/${styleId}/shabiki`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}` },
+      body: fd
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.warn(data.detail || "Shabiki update failed");
+      return;
+    }
+
+    if (countEl && typeof data.shabiki_count === "number") {
+      countEl.textContent = data.shabiki_count;
+    }
+
+    if (yesBtn && noBtn) {
+      yesBtn.style.background = isShabiki ? "#22C55E" : "rgba(34,197,94,0.12)";
+      yesBtn.style.color = isShabiki ? "#09090B" : "#4ADE80";
+      noBtn.style.background = !isShabiki ? "#EF4444" : "rgba(239,68,68,0.12)";
+      noBtn.style.color = !isShabiki ? "#FFFFFF" : "#F87171";
+    }
+  } catch (e) {
+    console.warn("Shabiki network error:", e);
+  }
+}
