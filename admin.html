@@ -83,7 +83,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Video ya Tukio / Wimbo (MP4 / MOV, Max 30 sec)</label>
+        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Video ya Tukio / Wimbo (MP4 / MOV, Max dakika 3 / 180s)</label>
         <input
           id="adminVideo"
           type="file"
@@ -135,20 +135,20 @@
         return;
       }
 
-      // Hakiki urefu wa video (Max 30 seconds)
+      // Hakiki urefu wa video (Max 180 seconds / dakika 3)
       const isValidDuration = await new Promise((resolve) => {
         const tempVideo = document.createElement("video");
         tempVideo.preload = "metadata";
         tempVideo.onloadedmetadata = () => {
           URL.revokeObjectURL(tempVideo.src);
-          resolve(tempVideo.duration <= 30.5);
+          resolve(tempVideo.duration <= 180.5);
         };
         tempVideo.onerror = () => resolve(true);
         tempVideo.src = URL.createObjectURL(file);
       });
 
       if (!isValidDuration) {
-        statusEl.textContent = "❌ Video inazidi sekunde 30. Tafadhali kata iwe sekunde 30 au pungufu.";
+        statusEl.textContent = "❌ Video isizidi sekunde 180 (dakika 3) kwa ajili ya muziki au shindano la Video Queen.";
         return;
       }
 
