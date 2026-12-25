@@ -1,6 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
+let currentFeedSource = "official";
 let chatPollTimer = null;
 
 function getToken() {
@@ -65,7 +66,14 @@ function pickCoinPack(coins, btn) {
 function selectCategory(cat, btn) {
   document.querySelectorAll(".cat-chip").forEach(el => el.classList.remove("active"));
   if (btn) btn.classList.add("active");
-  loadStyles(cat);
+  loadStyles(cat, currentFeedSource);
+}
+
+function switchFeedSource(source, btn) {
+  currentFeedSource = source;
+  document.getElementById("tabOfficialFeed")?.classList.toggle("active", source === "official");
+  document.getElementById("tabCommunityFeed")?.classList.toggle("active", source === "community");
+  loadStyles(currentCategory, source);
 }
 
 async function submitAuth() {
@@ -74,6 +82,11 @@ async function submitAuth() {
   const handle = (document.getElementById("authHandle")?.value || "").trim();
   const fullName = (document.getElementById("authFullName")?.value || "").trim();
   const msgEl = document.getElementById("authMsg");
+
+  if (!phone) {
+    if (msgEl) msgEl.textContent = "Namba ya simu ni lazima (mf. 255712345678).";
+    return;
+  }
 
   const endpoint = authMode === "register" ? "/v1/auth/register" : "/v1/auth/login";
   const body = authMode === "register"
@@ -94,10 +107,24 @@ async function submitAuth() {
     }
     const token = data.access_token || data.token;
     if (token) localStorage.setItem("kivuruge_token", token);
-    if (msgEl) msgEl.textContent = "";
-    closeModal("authModal");
-    updateUserHeader();
-    loadStyles();
+
+    const kvrNum = data.registration_number || data.user?.registration_number;
+    if (kvrNum) {
+      localStorage.setItem("kivuruge_reg_no", kvrNum);
+      const badge = document.getElementById("kvrRegBadge");
+      const numEl = document.getElementById("kvrRegNumber");
+      if (badge && numEl) {
+        numEl.textContent = kvrNum;
+        badge.style.display = "block";
+      }
+    }
+
+    if (msgEl) msgEl.textContent = kvrNum ? `Karibu! Namba yako ni ${kvrNum}` : "";
+    setTimeout(() => {
+      closeModal("authModal");
+      updateUserHeader();
+      loadStyles(currentCategory, currentFeedSource);
+    }, kvrNum ? 1000 : 100);
   } catch (e) {
     if (msgEl) msgEl.textContent = "Network error. Try again.";
   }
@@ -124,18 +151,26 @@ async function updateUserHeader() {
     const walletTzs = document.getElementById("walletCreatorTzs");
     if (walletTzs) walletTzs.textContent = `${creatorTzs.toLocaleString()} TZS`;
 
+    const savedKvr = data.registration_number || localStorage.getItem("kivuruge_reg_no");
     const joinBtn = document.getElementById("joinBtn");
-    if (joinBtn) joinBtn.textContent = "VIP Member";
+    if (joinBtn) joinBtn.textContent = savedKvr ? savedKvr : "VIP Member";
   } catch (e) {}
 }
 
-async function loadStyles(category = currentCategory) {
+async function loadStyles(category = currentCategory, source = currentFeedSource) {
   currentCategory = category;
+  currentFeedSource = source;
   const feed = document.getElementById("stylesFeed");
   if (!feed) return;
   try {
-    const url = category && category !== "all"
-      ? `${API_BASE}/v1/styles/feed?category=${encodeURIComponent(category)}`
+    const params = new URLSearchParams();
+    if (category && category !== "all") params.set("category", category);
+    if (source === "official") params.set("official", "true");
+    if (source === "community") params.set("official", "false");
+
+    const qs = params.toString();
+    const url = qs
+      ? `${API_BASE}/v1/styles/feed?${qs}`
       : `${API_BASE}/v1/styles/feed`;
     const res = await fetch(url);
     if (!res.ok) {
@@ -611,5 +646,5 @@ async function postRemixToFeed() {
 
 document.addEventListener("DOMContentLoaded", () => {
   updateUserHeader();
-  loadStyles();
+  loadStyles(currentCategory, currentFeedSource);
 });
