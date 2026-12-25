@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="sw" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Kivuruge Admin — Matukio Rasmi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #09090B;
+      color: #FAFAFA;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex items-start justify-center">
+  <div class="w-full max-w-xl bg-[#121216] border border-amber-500/30 rounded-3xl p-6 shadow-2xl">
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 grid place-items-center text-black font-extrabold text-lg">
+          K
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold text-white">Kivuruge Admin Studio</h1>
+          <p class="text-xs text-amber-400 font-semibold">Route ya Siri • Pakia Matukio Rasmi</p>
+        </div>
+      </div>
+      <a href="/" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-full">
+        ← Rudi Feed
+      </a>
+    </div>
+
+    <!-- Admin Upload Form -->
+    <form id="adminUploadForm" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Jina la Tukio Rasmi</label>
+        <input
+          id="adminTitle"
+          type="text"
+          required
+          placeholder="Mfano: Bosi wa Kariakoo"
+          class="w-full bg-[#1A1A22] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+        />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-zinc-400 mb-1.5">Category</label>
+          <select
+            id="adminCategory"
+            class="w-full bg-[#1A1A22] border border-white/10 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+          >
+            <option value="ubosi">😎 Ubosi & Majigambo</option>
+            <option value="shoo">💃 Shoo & Dance</option>
+            <option value="utani">😂 Utani & Vurugu</option>
+            <option value="mwendo">🚶 Mwendo & Muonekano</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-400 mb-1.5">Bei (Coins)</label>
+          <input
+            id="adminPrice"
+            type="number"
+            min="1"
+            value="15"
+            required
+            class="w-full bg-[#1A1A22] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Admin Secret / Token</label>
+        <input
+          id="adminToken"
+          type="password"
+          placeholder="Acha wazi kama ume-login kama admin..."
+          class="w-full bg-[#1A1A22] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Video ya Tukio (MP4 / MOV, 5–8 sec)</label>
+        <input
+          id="adminVideo"
+          type="file"
+          accept="video/*"
+          required
+          class="w-full bg-[#1A1A22] border border-dashed border-amber-500/50 rounded-xl px-4 py-3 text-xs text-zinc-300"
+        />
+      </div>
+
+      <button
+        id="adminSubmitBtn"
+        type="submit"
+        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-black font-extrabold text-sm shadow-lg hover:opacity-95 transition"
+      >
+        🚀 Pakia Tukio Rasmi Kwenye Kivuruge
+      </button>
+    </form>
+
+    <div id="adminStatus" class="mt-4 text-center text-sm font-semibold text-amber-400 min-h-[20px]"></div>
+
+    <!-- Stats Box -->
+    <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+      <span>Matukio yaliyopakiwa kipindi hiki: <strong id="uploadedCount" class="text-white">0</strong></span>
+      <span class="text-emerald-400 font-bold">● Snippe API Connected</span>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://api.kivuruge.co.tz";
+    let sessionUploads = 0;
+
+    document.getElementById("adminUploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("adminTitle").value.trim();
+      const category = document.getElementById("adminCategory").value;
+      const coinPrice = document.getElementById("adminPrice").value;
+      const customToken = document.getElementById("adminToken").value.trim();
+      const file = document.getElementById("adminVideo").files[0];
+      const statusEl = document.getElementById("adminStatus");
+      const btn = document.getElementById("adminSubmitBtn");
+
+      const token = customToken || localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
+      if (!token) {
+        statusEl.textContent = "❌ Tafadhali weka Admin Token au ingia (Login) kwanza kwenye ukurasa mkuu.";
+        return;
+      }
+      if (!title || !file) {
+        statusEl.textContent = "❌ Jina na video vinahitajika.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.style.opacity = "0.6";
+      statusEl.textContent = "⏳ Inapakia tukio rasmi kwenda Cloudflare R2...";
+
+      try {
+        const fd = new FormData();
+        fd.append("title", title);
+        fd.append("category", category);
+        fd.append("coin_price", coinPrice);
+        fd.append("is_official", "true");
+        fd.append("file", file);
+
+        const res = await fetch(`${API_BASE}/v1/styles/upload-direct`, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}` },
+          body: fd
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || `Error ${res.status}`);
+        }
+
+        sessionUploads += 1;
+        document.getElementById("uploadedCount").textContent = sessionUploads;
+        statusEl.textContent = `✅ "${title}" limeingia kwenye Matukio ya Kivuruge!`;
+        document.getElementById("adminTitle").value = "";
+        document.getElementById("adminVideo").value = "";
+      } catch (err) {
+        statusEl.textContent = `❌ Imeshindikana: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.style.opacity = "1";
+      }
+    });
+  </script>
+</body>
+</html>
