@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
-let currentCategory = "all"; 
-let currentFeedSource = "official";
+let currentCategory = "all";
+let currentFeedSource = "community";
 let chatPollTimer = null;
 
 function getToken() {
@@ -160,6 +160,9 @@ async function updateUserHeader() {
 async function loadStyles(category = currentCategory, source = currentFeedSource) {
   currentCategory = category;
   currentFeedSource = source;
+  document.getElementById("tabOfficialFeed")?.classList.toggle("active", source === "official");
+  document.getElementById("tabCommunityFeed")?.classList.toggle("active", source === "community");
+
   const feed = document.getElementById("stylesFeed");
   if (!feed) return;
   try {
@@ -196,6 +199,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
       const copies = s.copy_count || 0;
       const price = s.coin_price || 15;
       const safeTitle = String(s.title || "Kivuruge Style").replace(/"/g, "&quot;");
+      const videoUrl = s.preview_video_url || s.remix_url || "";
       return `
         <article class="style-card">
           <div class="style-card-header">
@@ -227,8 +231,8 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
           <div class="video-stage">
             <span class="video-cat-pill">${s.category || "style"}</span>
             <span style="position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,0.6); color:#FFB703; font-size:11px; font-weight:800; padding:4px 9px; border-radius:8px; pointer-events:none; border:1px solid rgba(255,183,3,0.4);">kivuruge.co.tz</span>
-            ${s.preview_video_url
-              ? `<video src="${s.preview_video_url}" controls loop muted playsinline preload="metadata"></video>`
+            ${videoUrl
+              ? `<video src="${videoUrl}" controls loop muted playsinline preload="metadata"></video>`
               : `<div style="height:100%;display:grid;place-items:center;color:#71717A;">Preview Processing</div>`}
           </div>
 
@@ -283,7 +287,7 @@ async function publishNewStyle() {
       if (titleEl) titleEl.value = "";
       if (fileInput) fileInput.value = "";
       closeModal("studioModal");
-      loadStyles();
+      loadStyles(currentCategory, "official");
     } else {
       const err = await res.json().catch(() => ({}));
       if (msgEl) msgEl.textContent = `Upload failed (${res.status}): ${err.detail || "Server error"}`;
@@ -466,6 +470,9 @@ function openRemixModal(styleId, title, price = 15) {
   document.getElementById("remixStatus").textContent = "";
   document.getElementById("remixResultBox").style.display = "none";
 
+  const submitBtn = document.getElementById("remixSubmitBtn");
+  if (submitBtn) submitBtn.textContent = `Nivuruge (${price} Coins)`;
+
   const waBtn = document.getElementById("whatsapp-share-btn");
   if (waBtn) waBtn.style.display = "none";
 
@@ -603,8 +610,8 @@ window.lastRemixUrl = "";
 
 async function postRemixToFeed() {
   const token = getToken();
-  const statusEl = document
-const postBtn = document.getElementById("postRemixBtn");
+  const statusEl = document.getElementById("remixStatus");
+  const postBtn = document.getElementById("postRemixBtn");
   const videoEl = document.getElementById("remixPreviewVideo");
   const videoUrl = window.lastRemixUrl || (videoEl ? videoEl.src : "");
   const caption = (document.getElementById("remixCaptionInput")?.value || "").trim();
@@ -647,7 +654,7 @@ const postBtn = document.getElementById("postRemixBtn");
     if (capEl) capEl.value = "";
     setTimeout(() => {
       closeRemixModal();
-      loadStyles();
+      loadStyles(currentCategory, "community");
     }, 900);
   } catch (err) {
     if (statusEl) statusEl.textContent = `❌ ${err.message}`;
