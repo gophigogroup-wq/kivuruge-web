@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
-let currentFeedSource = "community";
+let currentFeedSource = "community"; 
 let chatPollTimer = null;
 
 function getToken() {
@@ -238,7 +238,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
 
           <div class="style-card-footer">
             <div class="royalty-stat">🔥 <strong>${copies}</strong> Remixes • <strong>${(copies * price).toLocaleString()}</strong> Coins Earned</div>
-            <button class="use-style-btn" data-id="${s.id}" data-title="${safeTitle}" data-price="${price}" onclick="openRemixModal(this.dataset.id, this.dataset.title, Number(this.dataset.price))">⚡ Vuruga Hii</button>
+            <button class="use-style-btn" data-id="${s.id}" data-title="${safeTitle}" data-price="${price}" onclick="openRemixModal(this.dataset.id, this.dataset.title, Number(this.dataset.price))">⚡ Nivuruge</button>
           </div>
         </article>
       `;
