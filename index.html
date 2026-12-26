@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
-<head> 
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090B" />
@@ -655,6 +655,7 @@
           <span>🪙</span>
           <span id="coinBalance">0 Coins</span>
         </button>
+        <button type="button" class="btn-glass" style="padding:7px 10px;font-size:11px;" onclick="toggleAdminMode()" title="Admin Delete Mode">🛡️ Admin</button>
         <button id="joinBtn" class="join-btn" onclick="openModal('authModal')">Join</button>
       </div>
     </div>
@@ -682,8 +683,8 @@
 
     <!-- Tabu 2 Kuu za Mteja -->
     <div class="tab-row" style="margin-bottom:16px;">
-      <button id="tabOfficialFeed" class="tab-btn active" onclick="switchFeedSource('official', this)">🎬 Matukio ya Kivuruge</button>
-      <button id="tabCommunityFeed" class="tab-btn" onclick="switchFeedSource('community', this)">🔥 Ya Wanachama</button>
+      <button id="tabOfficialFeed" class="tab-btn" onclick="switchFeedSource('official', this)">🎬 Matukio ya Kivuruge</button>
+      <button id="tabCommunityFeed" class="tab-btn active" onclick="switchFeedSource('community', this)">🔥 Ya Wanachama</button>
     </div>
 
     <div id="stylesFeed">
