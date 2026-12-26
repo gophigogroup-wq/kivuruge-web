@@ -1,8 +1,67 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
-let currentFeedSource = "community"; 
+let currentFeedSource = "community";
 let chatPollTimer = null;
+
+const BLOCKED_WORDS_JS = [
+  "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
+  "ngono", "uchi", "malaya", "kuma", "mboo", "mkundu", "tombana", "kusagana"
+];
+
+function containsBlockedContent(textVal) {
+  const lower = String(textVal || "").toLowerCase();
+  return BLOCKED_WORDS_JS.some(w => lower.includes(w));
+}
+
+function getAdminPassword() {
+  return sessionStorage.getItem("kivuruge_admin_pw") || "";
+}
+
+function toggleAdminMode() {
+  const current = getAdminPassword();
+  if (current) {
+    sessionStorage.removeItem("kivuruge_admin_pw");
+    alert("Umetoka kwenye Admin Delete Mode.");
+    loadStyles(currentCategory, currentFeedSource);
+    return;
+  }
+  const pw = prompt("Weka Admin Password ili kuwasha kitufe cha kufuta video:");
+  if (!pw) return;
+  sessionStorage.setItem("kivuruge_admin_pw", pw.trim());
+  alert("Admin Delete Mode imewashwa!");
+  loadStyles(currentCategory, currentFeedSource);
+}
+
+async function adminDeleteStyle(styleId, title) {
+  const pw = getAdminPassword();
+  if (!pw) {
+    toggleAdminMode();
+    return;
+  }
+  const ok = confirm(`Una uhakika unataka kufuta "${title}" kabisa?`);
+  if (!ok) return;
+
+  try {
+    const fd = new FormData();
+    fd.append("admin_password", pw);
+
+    const res = await fetch(`${API_BASE}/v1/styles/${styleId}`, {
+      method: "DELETE",
+      headers: { "X-Admin-Password": pw },
+      body: fd
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data.detail || "Imeshindwa kufuta video.");
+      return;
+    }
+    alert("Video imefutwa kikamilifu.");
+    loadStyles(currentCategory, currentFeedSource);
+  } catch (e) {
+    alert("Hitilafu ya mtandao wakati wa kufuta.");
+  }
+}
 
 function getToken() {
   return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
@@ -193,12 +252,14 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
       return;
     }
 
+    const isAdminActive = Boolean(getAdminPassword());
+
     feed.innerHTML = styles.map(s => {
       const handle = s.creator_handle || "creator";
       const initials = handle.slice(0, 2).toUpperCase();
       const copies = s.copy_count || 0;
       const price = s.coin_price || 15;
-      const safeTitle = String(s.title || "Kivuruge Style").replace(/"/g, "&quot;");
+      const safeTitle = String(s.title || "Kivuruge Style").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       const videoUrl = s.preview_video_url || s.remix_url || "";
       return `
         <article class="style-card">
@@ -238,7 +299,16 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
 
           <div class="style-card-footer">
             <div class="royalty-stat">🔥 <strong>${copies}</strong> Remixes • <strong>${(copies * price).toLocaleString()}</strong> Coins Earned</div>
-            <button class="use-style-btn" data-id="${s.id}" data-title="${safeTitle}" data-price="${price}" onclick="openRemixModal(this.dataset.id, this.dataset.title, Number(this.dataset.price))">⚡ Nivuruge</button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${isAdminActive ? `
+                <button type="button" onclick="adminDeleteStyle('${s.id}', '${safeTitle}')"
+                  style="padding:9px 11px;border-radius:12px;border:1px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.18);color:#F87171;font-size:12px;font-weight:800;cursor:pointer;"
+                  title="Futa Video (Admin)">
+                  🗑️ Futa
+                </button>
+              ` : ""}
+              <button class="use-style-btn" data-id="${s.id}" data-title="${safeTitle}" data-price="${price}" onclick="openRemixModal(this.dataset.id, this.dataset.title, Number(this.dataset.price))">⚡ Nivuruge</button>
+            </div>
           </div>
         </article>
       `;
@@ -266,6 +336,11 @@ async function publishNewStyle() {
 
   if (!title || !file) {
     if (msgEl) msgEl.textContent = "Please add a title and choose a video.";
+    return;
+  }
+
+  if (containsBlockedContent(title) || containsBlockedContent(file.name)) {
+    if (msgEl) msgEl.textContent = "Maudhui yamezuiwa: hairuhusiwi kuweka maudhui ya ngono / yasiyofaa.";
     return;
   }
 
@@ -414,6 +489,11 @@ async function sendChatMessage() {
   const words = countWords(input.value);
   if (words === 0 || words > 30) return;
 
+  if (containsBlockedContent(input.value)) {
+    alert("Ujumbe umezuiwa: hairuhusiwi kutuma maneno ya ngono au yasiyofaa.");
+    return;
+  }
+
   const token = getToken();
   if (!token) {
     closeChatDrawer();
@@ -557,6 +637,19 @@ async function submitFxRemix() {
     return;
   }
 
+  const capText = (document.getElementById("remixCaptionInput")?.value || "").trim();
+  const friendName = (document.getElementById("friend-name-input")?.value || "").trim();
+  const selfieFile = document.getElementById("remixSelfieInput")?.files?.[0];
+
+  if (
+    containsBlockedContent(capText) ||
+    containsBlockedContent(friendName) ||
+    (selfieFile && containsBlockedContent(selfieFile.name))
+  ) {
+    statusEl.textContent = "Maudhui yamezuiwa: hairuhusiwi kuweka maudhui ya ngono / yasiyofaa.";
+    return;
+  }
+
   btn.disabled = true;
   btn.style.opacity = "0.65";
   statusEl.textContent = "⏳ Inavuruga video na FFmpeg... subiri sekunde chache.";
@@ -566,15 +659,10 @@ async function submitFxRemix() {
     fd.append("style_id", activeRemixStyleId);
     fd.append("speed", activeRemixSpeed);
     fd.append("vibe", activeRemixVibe);
-
-    const capText = (document.getElementById("remixCaptionInput")?.value || "").trim();
     fd.append("caption", capText);
-
-    const friendName = (document.getElementById("friend-name-input")?.value || "").trim();
     fd.append("friend_name", friendName);
     fd.append("roast_preset", activeRoastPreset);
 
-    const selfieFile = document.getElementById("remixSelfieInput")?.files?.[0];
     if (selfieFile) {
       fd.append("selfie", selfieFile);
       statusEl.textContent = "🤖 AI inabadilisha sura + FFmpeg inaweka watermark... subiri sekunde chache.";
@@ -622,6 +710,10 @@ async function postRemixToFeed() {
   }
   if (!videoUrl) {
     if (statusEl) statusEl.textContent = "Hakuna video ya ku-post. Tengeneza remix kwanza.";
+    return;
+  }
+  if (containsBlockedContent(caption)) {
+    if (statusEl) statusEl.textContent = "Maudhui yamezuiwa: hairuhusiwi kuweka maudhui ya ngono / yasiyofaa.";
     return;
   }
 
