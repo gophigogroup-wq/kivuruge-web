@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";  
 let currentFeedSource = "community";     
-let chatPollTimer = null;   
+let chatPollTimer = null;    
 
 const BLOCKED_WORDS_JS = [ 
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
@@ -926,3 +926,57 @@ function toggleLanguage() {
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(getCurrentLang());
 });
+
+function togglePasswordVisibility(inputId, btn) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const isPwd = el.type === "password";
+  el.type = isPwd ? "text" : "password";
+  if (btn) btn.textContent = isPwd ? "🙈" : "👁️";
+}
+
+function requireAuthOrOpenModal() {
+  if (!getToken()) {
+    openModal("authModal");
+    return false;
+  }
+  return true;
+}
+
+async function submitChangePassword() {
+  if (!requireAuthOrOpenModal()) return;
+  const token = getToken();
+  const currentPassword = (document.getElementById("currentPasswordInput")?.value || "").trim();
+  const newPassword = (document.getElementById("newPasswordInput")?.value || "").trim();
+  const msgEl = document.getElementById("authMsg");
+
+  if (!currentPassword || !newPassword) {
+    if (msgEl) msgEl.textContent = "Weka password ya sasa na password mpya.";
+    return;
+  }
+
+  try {
+    if (msgEl) msgEl.textContent = "Inabadilisha password...";
+    const res = await fetch(`${API_BASE}/v1/auth/change-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        current_password: currentPassword,
+        new_password: newPassword
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (msgEl) msgEl.textContent = data.detail || "Imeshindwa kubadilisha password.";
+      return;
+    }
+    document.getElementById("currentPasswordInput").value = "";
+    document.getElementById("newPasswordInput").value = "";
+    if (msgEl) msgEl.textContent = "✅ Password imebadilishwa kikamilifu!";
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
+  }
+}
