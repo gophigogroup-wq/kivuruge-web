@@ -1,6 +1,6 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
-let currentCategory = "all"; 
+let currentCategory = "all";  
 let currentFeedSource = "community";   
 let chatPollTimer = null; 
 
@@ -410,6 +410,12 @@ async function topUpWallet() {
   } catch (e) {
     if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
   }
+}
+function formatShortfallMessage(currentBalanceTzs, requiredTzs = 4000) {
+  const bal = Math.max(0, Number(currentBalanceTzs || 0));
+  const req = Math.max(1, Number(requiredTzs || 4000));
+  const missing = Math.max(0, req - bal);
+  return `Salio lako ni TZS ${bal.toLocaleString()}. Ili kufanikisha huduma yako (TZS ${req.toLocaleString()}), ongeza kiasi cha TZS ${missing.toLocaleString()}.`;
 }
 async function withdrawRoyalties() {
   const token = getToken();
