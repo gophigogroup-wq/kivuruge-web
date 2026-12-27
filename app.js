@@ -1,6 +1,6 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
-let currentCategory = "all";
+let currentCategory = "all"; 
 let currentFeedSource = "community"; 
 let chatPollTimer = null; 
 
@@ -806,6 +806,7 @@ async function setShabiki(styleId, isShabiki) {
 
 const UI_TEXT = {
   sw: {
+    brandSub: "Mtandao wa Vituko & Mitindo",
     badge: "😂 MVURUGE RAFIKI • MATUKIO YA KITAA",
     heroTitle: "Chagua Tukio. Weka Picha ya Rafiki. Mvuruge WhatsApp!",
     heroDesc: "Huhitaji kamera ya studio — lete kituko tu! Chagua tukio rasmi la Kivuruge au pakia lako mwenyewe, badilisha sura kwa AI, na uwachekeshe wenzako papo hapo.",
@@ -819,6 +820,7 @@ const UI_TEXT = {
     useBtn: "⚡ Nivuruge"
   },
   en: {
+    brandSub: "AI Comedy & Style Network",
     badge: "😂 ROAST A FRIEND • STREET COMEDY",
     heroTitle: "Pick a Scene. Drop a Friend's Photo. Roast on WhatsApp!",
     heroDesc: "No studio camera needed — just bring the vibe! Pick an official Kivuruge scene or upload your own, swap faces with AI, and make your crew laugh instantly.",
@@ -855,6 +857,7 @@ function applyLanguage(lang = getCurrentLang()) {
   const createDockEl = document.querySelector(".dock-create");
   const langBtn = document.getElementById("langToggleBtn");
   const brandSubEl = document.querySelector(".brand-sub");
+
   if (brandSubEl && t.brandSub) brandSubEl.textContent = t.brandSub;
   if (badgeEl) badgeEl.textContent = t.badge;
   if (titleEl) titleEl.textContent = t.heroTitle;
@@ -881,4 +884,3 @@ function toggleLanguage() {
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(getCurrentLang());
 });
-
