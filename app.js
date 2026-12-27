@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";  
-let currentFeedSource = "community";   
+let currentFeedSource = "community";    
 let chatPollTimer = null; 
 
 const BLOCKED_WORDS_JS = [ 
@@ -690,22 +690,10 @@ async function submitFxRemix() {
 
     const data = await resp.json();
     if (!resp.ok) {
-      throw new Error(data.detail || `Error ${resp.status}`);
-    }
-
-    statusEl.textContent = `✅ Imekamilika (AI: ${data.ai_status})! Umelipa ${data.coins_spent} Coins (Creator royalty: ${data.creator_royalty} Coins).`;
-    window.lastRemixUrl = data.remix_url;
-    document.getElementById("remixPreviewVideo").src = data.remix_url;
-    document.getElementById("remixDownloadLink").href = data.remix_url;
-    document.getElementById("remixResultBox").style.display = "block";
-    showWhatsAppShareButton(data);
-    updateUserHeader();
-  } catch (err) {
-    statusEl.textContent = `❌ ${err.message}`;
-  } finally {
-    btn.disabled = false;
-    btn.style.opacity = "1";
+  if (typeof data.current_balance_tzs === "number") {
+    throw new Error(formatShortfallMessage(data.current_balance_tzs, data.required_tzs || 4000));
   }
+  throw new Error(data.detail || `Error ${resp.status}`);
 }
 
 window.lastRemixUrl = "";
