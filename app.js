@@ -4,7 +4,7 @@ let currentCategory = "all";
 let currentFeedSource = "community"; 
 let chatPollTimer = null; 
 
-const BLOCKED_WORDS_JS = [
+const BLOCKED_WORDS_JS = [ 
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
   "ngono", "uchi", "malaya", "kuma", "mboo", "mkundu", "tombana", "kusagana"
 ];
@@ -854,7 +854,8 @@ function applyLanguage(lang = getCurrentLang()) {
   const comTabEl = document.getElementById("tabCommunityFeed");
   const createDockEl = document.querySelector(".dock-create");
   const langBtn = document.getElementById("langToggleBtn");
-
+  const brandSubEl = document.querySelector(".brand-sub");
+  if (brandSubEl && t.brandSub) brandSubEl.textContent = t.brandSub;
   if (badgeEl) badgeEl.textContent = t.badge;
   if (titleEl) titleEl.textContent = t.heroTitle;
   if (descEl) descEl.textContent = t.heroDesc;
