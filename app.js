@@ -933,13 +933,207 @@ function toggleLanguage() {
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(getCurrentLang());
 });
-
 function togglePasswordVisibility(inputId, btn) {
-  const el = document.getElementById(inputId);
-  if (!el) return;
-  const isPwd = el.type === "password";
-  el.type = isPwd ? "text" : "password";
-  if (btn) btn.textContent = isPwd ? "🙈" : "👁️";
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  if (btn) btn.textContent = show ? "🙈" : "👁️";
+}
+
+function toggleForgotPasswordPanel() {
+  const panel = document.getElementById("forgotPasswordPanel");
+  const msgEl = document.getElementById("authMsg");
+  if (!panel) return;
+  const isHidden = panel.style.display === "none" || !panel.style.display;
+  panel.style.display = isHidden ? "block" : "none";
+  if (isHidden) {
+    const loginId = (document.getElementById("authLoginId")?.value || "").trim();
+    const resetIdEl = document.getElementById("resetIdInput");
+    if (resetIdEl && loginId && !resetIdEl.value) {
+      resetIdEl.value = loginId;
+    }
+    if (msgEl) msgEl.textContent = "";
+  }
+}
+
+function switchAuthMode(mode) {
+  authMode = mode;
+  const loginFields = document.getElementById("loginFields");
+  const regFields = document.getElementById("registerFields");
+  const tabLogin = document.getElementById("tabLogin");
+  const tabRegister = document.getElementById("tabRegister");
+  const msgEl = document.getElementById("authMsg");
+  if (loginFields) loginFields.style.display = mode === "login" ? "block" : "none";
+  if (regFields) regFields.style.display = mode === "register" ? "block" : "none";
+  if (tabLogin) tabLogin.classList.toggle("active", mode === "login");
+  if (tabRegister) tabRegister.classList.toggle("active", mode === "register");
+  if (msgEl) msgEl.textContent = "";
+}
+
+async function submitAuth() {
+  const msgEl = document.getElementById("authMsg");
+
+  if (authMode === "login") {
+    const loginId = (document.getElementById("authLoginId")?.value || "").trim();
+    const password = (document.getElementById("authLoginPassword")?.value || "").trim();
+
+    if (!loginId) {
+      if (msgEl) msgEl.textContent = "Weka Phone Number au Account Number (mf. KVR-0001).";
+      return;
+    }
+    if (!password) {
+      if (msgEl) msgEl.textContent = "Weka password yako.";
+      return;
+    }
+
+    try {
+      if (msgEl) msgEl.textContent = "Inaingia...";
+      const res = await fetch(`${API_BASE}/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone_number: loginId,
+          identifier: loginId,
+          account_number: loginId,
+          password
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (msgEl) msgEl.textContent = data.detail || "Imeshindwa kuingia. Hakiki namba/akaunti na password.";
+        return;
+      }
+
+      const token = data.access_token || data.token;
+      if (token) localStorage.setItem("kivuruge_token", token);
+
+      const displayName = data.full_name || data.user?.full_name || data.handle || data.user?.handle || "";
+      if (displayName) localStorage.setItem("kivuruge_user_name", displayName);
+
+      const kvrNum = data.registration_number || data.user?.registration_number || "";
+      if (kvrNum) {
+        localStorage.setItem("kivuruge_reg_no", kvrNum);
+        const badge = document.getElementById("kvrRegBadge");
+        const numEl = document.getElementById("kvrRegNumber");
+        if (badge && numEl) {
+          numEl.textContent = kvrNum;
+          badge.style.display = "block";
+        }
+      }
+
+      if (msgEl) msgEl.textContent = "Karibu tena Kivuruge!";
+      setTimeout(() => {
+        closeModal("authModal");
+        updateUserHeader();
+        loadStyles(currentCategory, currentFeedSource);
+      }, 600);
+    } catch (e) {
+      if (msgEl) msgEl.textContent = "Hitilafu ya mtandao. Jaribu tena.";
+    }
+    return;
+  }
+
+  // Create Account: Full Name, Phone Number, Create Password pekee
+  const fullName = (document.getElementById("authFullName")?.value || "").trim();
+  const phone = (document.getElementById("authPhone")?.value || "").trim();
+  const password = (document.getElementById("authPassword")?.value || "").trim();
+
+  if (!fullName) {
+    if (msgEl) msgEl.textContent = "Weka Full Name yako.";
+    return;
+  }
+  if (!phone) {
+    if (msgEl) msgEl.textContent = "Weka Phone Number yako (mf. 255712345678).";
+    return;
+  }
+  if (!password || password.length < 4) {
+    if (msgEl) msgEl.textContent = "Tengeneza password yenye angalau herufi 4.";
+    return;
+  }
+
+  try {
+    if (msgEl) msgEl.textContent = "Inafungua akaunti...";
+    const res = await fetch(`${API_BASE}/v1/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        full_name: fullName,
+        phone_number: phone,
+        password
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (msgEl) msgEl.textContent = data.detail || "Imeshindwa kufungua akaunti.";
+      return;
+    }
+
+    const token = data.access_token || data.token;
+    if (token) localStorage.setItem("kivuruge_token", token);
+    localStorage.setItem("kivuruge_user_name", data.full_name || fullName);
+
+    const kvrNum = data.registration_number || data.user?.registration_number || "";
+    if (kvrNum) {
+      localStorage.setItem("kivuruge_reg_no", kvrNum);
+      const badge = document.getElementById("kvrRegBadge");
+      const numEl = document.getElementById("kvrRegNumber");
+      if (badge && numEl) {
+        numEl.textContent = kvrNum;
+        badge.style.display = "block";
+      }
+    }
+
+    if (msgEl) msgEl.textContent = kvrNum ? `Akaunti imefunguliwa! Namba yako: ${kvrNum}` : "Akaunti imefunguliwa!";
+    setTimeout(() => {
+      closeModal("authModal");
+      updateUserHeader();
+      loadStyles(currentCategory, currentFeedSource);
+    }, 900);
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao. Jaribu tena.";
+  }
+}
+
+async function submitResetPassword() {
+  const identifier = (document.getElementById("resetIdInput")?.value || "").trim();
+  const newPassword = (document.getElementById("resetNewPasswordInput")?.value || "").trim();
+  const msgEl = document.getElementById("authMsg");
+
+  if (!identifier) {
+    if (msgEl) msgEl.textContent = "Weka Phone Number au Account Number yako.";
+    return;
+  }
+  if (!newPassword || newPassword.length < 4) {
+    if (msgEl) msgEl.textContent = "Andika password mpya yenye angalau herufi 4.";
+    return;
+  }
+
+  try {
+    if (msgEl) msgEl.textContent = "Inabadili nywila...";
+    const res = await fetch(`${API_BASE}/v1/auth/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        identifier,
+        phone_number: identifier,
+        account_number: identifier,
+        new_password: newPassword
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (msgEl) msgEl.textContent = data.detail || "Imeshindwa kubadili nywila.";
+      return;
+    }
+
+    document.getElementById("resetNewPasswordInput").value = "";
+    const loginIdEl = document.getElementById("authLoginId");
+    if (loginIdEl && !loginIdEl.value) loginIdEl.value = identifier;
+    if (msgEl) msgEl.textContent = "✅ Nywila imebadilishwa! Sasa unaweza kuingia.";
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
+  }
 }
 
 function requireAuthOrOpenModal() {
