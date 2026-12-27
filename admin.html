@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw" class="dark">
-<head> 
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#07070A" />
@@ -81,6 +81,7 @@
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
+      cursor: pointer;
     }
     .back-link:hover { color: #FFF; }
 
@@ -186,18 +187,18 @@
   </style>
 </head>
 <body>
+  <div class="wrap">
     <header class="top-bar">
       <div class="brand">
         <div class="logo">K</div>
         <div>
           <h1 style="font-size:18px;font-weight:800;">Kivuruge Admin Studio</h1>
-          <div style="font-size:11.5px;color:#FCD34D;font-weight:700;">Secret Route • Official Events & Moderation</div>
+          <div style="font-size:11.5px;color:#FCD34D;font-weight:700;">Mlango Maalum • Matukio Rasmi & Usimamizi</div>
         </div>
       </div>
-      <a class="back-link" href="/">← Back to Feed</a>
       <div style="display:flex;align-items:center;gap:8px;">
         <button type="button" id="adminLangBtn" class="back-link" onclick="toggleAdminLanguage()">🌍 SW | EN</button>
-        <a class="back-link" href="/">← Back to Feed</a>
+        <a class="back-link" href="/">← Rudi Kwenye Feed</a>
       </div>
     </header>
 
@@ -231,7 +232,7 @@
       <label for="adminEventFile">Event / Song Video (MP4 / MOV, Max 3 minutes / 180s)</label>
       <input id="adminEventFile" class="input" type="file" accept="video/*" />
 
-      <button id="adminUploadBtn" class="btn-grad" onclick="submitAdminOfficialEvent()">⚡ Upload an Official Event to Kivuruge</button>
+      <button id="adminUploadBtn" class="btn-grad" onclick="submitAdminOfficialEvent()">⚡ Pakia Tukio Rasmi Kwenye Kivuruge</button>
       <div id="adminUploadStatus" class="status"></div>
     </section>
 
@@ -256,73 +257,72 @@
 
   <script>
     const ADMIN_TEXT = {
-  sw: {
-    sub: "Mlango Maalum • Matukio Rasmi & Usimamizi",
-    back: "← Rudi Kwenye Feed",
-    upTitle: "🎬 Pakia Tukio Rasmi la Kivuruge (Official Event)",
-    upSub: "Video inaweza kuwa hadi dakika 3 (180s) na sekunde 10 za kwanza hutumika kama hook. Watermark ya kivuruge.co.tz • Gophigo huwekwa kiotomatiki.",
-    upBtn: "⚡ Pakia Tukio Rasmi Kwenye Kivuruge",
-    modTitle: "🛡️ Usimamizi & Kufuta Video Zisizofaa",
-    modSub: "Kagua video zilizopo na ufute maudhui yasiyofaa au ya ngono/porn.",
-    tabMem: "Ya Wanachama",
-    tabOff: "Official",
-    delBtn: "🗑️ Futa"
-  },
-  en: {
-    sub: "Secret Route • Official Events & Moderation",
-    back: "← Back to Feed",
-    upTitle: "🎬 Upload Official Kivuruge Event",
-    upSub: "Videos up to 3 minutes (180s) are supported with the first 10s acting as a hook. kivuruge.co.tz • Gophigo watermark is applied automatically.",
-    upBtn: "⚡ Upload an Official Event to Kivuruge",
-    modTitle: "🛡️ Moderation & Deleting Inappropriate Videos",
-    modSub: "Review existing videos and remove inappropriate or NSFW/pornographic uploads.",
-    tabMem: "Community",
-    tabOff: "Official",
-    delBtn: "🗑️ Delete"
-  }
-};
+      sw: {
+        sub: "Mlango Maalum • Matukio Rasmi & Usimamizi",
+        back: "← Rudi Kwenye Feed",
+        upTitle: "🎬 Pakia Tukio Rasmi la Kivuruge (Official Event)",
+        upSub: "Video inaweza kuwa hadi dakika 3 (180s) na sekunde 10 za kwanza hutumika kama hook. Watermark ya kivuruge.co.tz • Gophigo huwekwa kiotomatiki.",
+        upBtn: "⚡ Pakia Tukio Rasmi Kwenye Kivuruge",
+        modTitle: "🛡️ Usimamizi & Kufuta Video Zisizofaa",
+        modSub: "Kagua video zilizopo na ufute maudhui yasiyofaa au ya ngono/porn.",
+        tabMem: "Ya Wanachama",
+        tabOff: "Official",
+        delBtn: "🗑️ Futa"
+      },
+      en: {
+        sub: "Secret Route • Official Events & Moderation",
+        back: "← Back to Feed",
+        upTitle: "🎬 Upload Official Kivuruge Event",
+        upSub: "Videos up to 3 minutes (180s) are supported with the first 10s acting as a hook. kivuruge.co.tz • Gophigo watermark is applied automatically.",
+        upBtn: "⚡ Upload an Official Event to Kivuruge",
+        modTitle: "🛡️ Moderation & Deleting Inappropriate Videos",
+        modSub: "Review existing videos and remove inappropriate or NSFW/pornographic uploads.",
+        tabMem: "Community",
+        tabOff: "Official",
+        delBtn: "🗑️ Delete"
+      }
+    };
 
-function applyAdminLanguage() {
-  const lang = localStorage.getItem("kivuruge_lang") || "sw";
-  const t = ADMIN_TEXT[lang] || ADMIN_TEXT.sw;
-  const subEl = document.querySelector(".top-bar .brand div div");
-  const backEl = document.querySelector(".top-bar a.back-link");
-  const cards = document.querySelectorAll(".card");
-  const upBtn = document.getElementById("adminUploadBtn");
-  const langBtn = document.getElementById("adminLangBtn");
+    function applyAdminLanguage() {
+      const lang = localStorage.getItem("kivuruge_lang") || "sw";
+      const t = ADMIN_TEXT[lang] || ADMIN_TEXT.sw;
+      const subEl = document.querySelector(".top-bar .brand div div");
+      const backEl = document.querySelector(".top-bar a.back-link");
+      const cards = document.querySelectorAll(".card");
+      const upBtn = document.getElementById("adminUploadBtn");
+      const langBtn = document.getElementById("adminLangBtn");
 
-  if (subEl) subEl.textContent = t.sub;
-  if (backEl) backEl.textContent = t.back;
-  if (upBtn) upBtn.textContent = t.upBtn;
-  if (langBtn) langBtn.textContent = lang === "sw" ? "🌍 SW | EN" : "🌍 EN | SW";
+      if (subEl) subEl.textContent = t.sub;
+      if (backEl) backEl.textContent = t.back;
+      if (upBtn) upBtn.textContent = t.upBtn;
+      if (langBtn) langBtn.textContent = lang === "sw" ? "🌍 SW | EN" : "🌍 EN | SW";
 
-  if (cards[0]) {
-    const c0Title = cards[0].querySelector(".card-title");
-    const c0Sub = cards[0].querySelector(".card-sub");
-    if (c0Title) c0Title.textContent = t.upTitle;
-    if (c0Sub) c0Sub.textContent = t.upSub;
-  }
-  if (cards[1]) {
-    const c1Title = cards[1].querySelector(".card-title");
-    const c1Sub = cards[1].querySelector(".card-sub");
-    const modBtns = cards[1].querySelectorAll("button.back-link");
-    if (c1Title) c1Title.textContent = t.modTitle;
-    if (c1Sub) c1Sub.textContent = t.modSub;
-    if (modBtns[0]) modBtns[0].textContent = t.tabMem;
-    if (modBtns[1]) modBtns[1].textContent = t.tabOff;
-  }
-  document.querySelectorAll(".del-btn").forEach(b => {
-    b.textContent = t.delBtn;
-  });
-}
+      if (cards[0]) {
+        const c0Title = cards[0].querySelector(".card-title");
+        const c0Sub = cards[0].querySelector(".card-sub");
+        if (c0Title) c0Title.textContent = t.upTitle;
+        if (c0Sub) c0Sub.textContent = t.upSub;
+      }
+      if (cards[1]) {
+        const c1Title = cards[1].querySelector(".card-title");
+        const c1Sub = cards[1].querySelector(".card-sub");
+        const modBtns = cards[1].querySelectorAll("button.back-link");
+        if (c1Title) c1Title.textContent = t.modTitle;
+        if (c1Sub) c1Sub.textContent = t.modSub;
+        if (modBtns[0]) modBtns[0].textContent = t.tabMem;
+        if (modBtns[1]) modBtns[1].textContent = t.tabOff;
+      }
+      document.querySelectorAll(".del-btn").forEach(b => {
+        b.textContent = t.delBtn;
+      });
+    }
 
-function toggleAdminLanguage() {
-  const current = localStorage.getItem("kivuruge_lang") || "sw";
-  localStorage.setItem("kivuruge_lang", current === "sw" ? "en" : "sw");
-  applyAdminLanguage();
-}
+    function toggleAdminLanguage() {
+      const current = localStorage.getItem("kivuruge_lang") || "sw";
+      localStorage.setItem("kivuruge_lang", current === "sw" ? "en" : "sw");
+      applyAdminLanguage();
+    }
 
-document.addEventListener("DOMContentLoaded", applyAdminLanguage);
     const ADMIN_API_BASE = "https://api.kivuruge.co.tz";
     let adminFeedSource = "community";
 
@@ -398,6 +398,8 @@ document.addEventListener("DOMContentLoaded", applyAdminLanguage);
           return;
         }
 
+        const delLabel = (localStorage.getItem("kivuruge_lang") === "en") ? "🗑️ Delete" : "🗑️ Futa";
+
         box.innerHTML = items.map(item => {
           const safeTitle = String(item.title || "Video").replace(/'/g, "\\'");
           return `
@@ -406,7 +408,7 @@ document.addEventListener("DOMContentLoaded", applyAdminLanguage);
                 <div style="font-size:14px;font-weight:800;">${item.title}</div>
                 <div style="font-size:12px;color:#A1A1AA;">@${item.creator_handle || "creator"} • ${item.category || "style"}</div>
               </div>
-              <button type="button" class="del-btn" onclick="deleteAdminVideo('${item.id}', '${safeTitle}')">🗑️ Futa</button>
+              <button type="button" class="del-btn" onclick="deleteAdminVideo('${item.id}', '${safeTitle}')">${delLabel}</button>
             </div>
           `;
         }).join("");
@@ -445,6 +447,7 @@ document.addEventListener("DOMContentLoaded", applyAdminLanguage);
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      applyAdminLanguage();
       const savedPw = sessionStorage.getItem("kivuruge_admin_pw");
       if (savedPw) {
         const inp = document.getElementById("adminPasswordInput");
