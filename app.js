@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";  
 let currentFeedSource = "community";     
-let chatPollTimer = null; 
+let chatPollTimer = null;   
 
 const BLOCKED_WORDS_JS = [ 
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
@@ -198,24 +198,46 @@ async function updateUserHeader() {
     });
     if (!res.ok) return;
     const data = await res.json();
-    const userCoins = data.user_coins ?? 0;
-    const creatorTzs = data.creator_available_tzs ?? 0;
+
+    const balanceTzs = Number(data.balance_tzs ?? data.user_balance_tzs ?? 0);
+    const creatorTzs = Number(data.creator_available_tzs ?? 0);
 
     const coinEl = document.getElementById("coinBalance");
-    if (coinEl) coinEl.textContent = `${userCoins} Coins`;
+    if (coinEl) coinEl.textContent = `${balanceTzs.toLocaleString()} TZS`;
 
     const walletCoins = document.getElementById("walletUserCoins");
-    if (walletCoins) walletCoins.textContent = `${userCoins} Coins`;
+    if (walletCoins) walletCoins.textContent = `${balanceTzs.toLocaleString()} TZS`;
 
     const walletTzs = document.getElementById("walletCreatorTzs");
     if (walletTzs) walletTzs.textContent = `${creatorTzs.toLocaleString()} TZS`;
 
-    const savedKvr = data.registration_number || localStorage.getItem("kivuruge_reg_no");
+    const displayName =
+      data.full_name ||
+      data.user?.full_name ||
+      data.handle ||
+      data.user?.handle ||
+      localStorage.getItem("kivuruge_user_name") ||
+      "";
+
+    if (displayName) {
+      localStorage.setItem("kivuruge_user_name", displayName);
+    }
+
+    const savedKvr = data.registration_number || localStorage.getItem("kivuruge_reg_no") || "";
     const joinBtn = document.getElementById("joinBtn");
-    if (joinBtn) joinBtn.textContent = savedKvr ? savedKvr : "VIP Member";
+    if (joinBtn) {
+      if (displayName && savedKvr) {
+        joinBtn.textContent = `${displayName} (${savedKvr})`;
+      } else if (displayName) {
+        joinBtn.textContent = displayName;
+      } else if (savedKvr) {
+        joinBtn.textContent = savedKvr;
+      } else {
+        joinBtn.textContent = "VIP Member";
+      }
+    }
   } catch (e) {}
 }
-
 async function loadStyles(category = currentCategory, source = currentFeedSource) {
   currentCategory = category;
   currentFeedSource = source;
