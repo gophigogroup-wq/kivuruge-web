@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all"; 
-let currentFeedSource = "community"; 
+let currentFeedSource = "community";  
 let chatPollTimer = null; 
 
 const BLOCKED_WORDS_JS = [ 
@@ -838,12 +838,17 @@ const UI_TEXT = {
 function getCurrentLang() {
   return localStorage.getItem("kivuruge_lang") || "sw";
 }
-
 function applyLanguage(lang = getCurrentLang()) {
   const chosen = UI_TEXT[lang] ? lang : "sw";
   localStorage.setItem("kivuruge_lang", chosen);
-  document.documentElement.lang = chosen;
+  document.documentElement.setAttribute("lang", chosen);
   const t = UI_TEXT[chosen];
+
+  const brandTitleEl = document.querySelector(".brand-title");
+  if (brandTitleEl) brandTitleEl.textContent = "KIVURUGE";
+
+  const brandSubEl = document.querySelector(".brand-sub");
+  if (brandSubEl && t.brandSub) brandSubEl.textContent = t.brandSub;
 
   const badgeEl = document.querySelector(".hero-badge");
   const titleEl = document.querySelector(".hero-title");
@@ -856,9 +861,7 @@ function applyLanguage(lang = getCurrentLang()) {
   const comTabEl = document.getElementById("tabCommunityFeed");
   const createDockEl = document.querySelector(".dock-create");
   const langBtn = document.getElementById("langToggleBtn");
-  const brandSubEl = document.querySelector(".brand-sub");
 
-  if (brandSubEl && t.brandSub) brandSubEl.textContent = t.brandSub;
   if (badgeEl) badgeEl.textContent = t.badge;
   if (titleEl) titleEl.textContent = t.heroTitle;
   if (descEl) descEl.textContent = t.heroDesc;
