@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>  
 <html lang="sw" class="dark"> 
 <head>    
   <meta charset="UTF-8" />
@@ -803,74 +803,82 @@
   </nav>
 
   <!-- Auth Modal -->
+  <!-- Auth Modal (Sleek International Glass UI) -->
   <div id="authModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('authModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>Welcome to Kivuruge</h3>
+    <div class="modal-sheet" style="max-width:420px;padding:24px;border-radius:28px;background:linear-gradient(165deg,rgba(24,24,32,0.96),rgba(11,11,16,0.98));border:1px solid rgba(255,255,255,0.12);box-shadow:0 30px 90px rgba(0,0,0,0.85);">
+      <div class="modal-head" style="margin-bottom:14px;">
+        <div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#F59E0B;margin-bottom:3px;" translate="no">KIVURUGE • GOPHIGO</div>
+          <h3 style="font-size:20px;font-weight:800;letter-spacing:-0.02em;">Karibu Kivuruge</h3>
+        </div>
         <button class="close-x" onclick="closeModal('authModal')">✕</button>
       </div>
 
-      <div class="tab-row" style="margin-bottom:12px;">
+      <div class="tab-row" style="margin-bottom:16px;background:rgba(255,255,255,0.04);border-radius:16px;padding:4px;">
         <button id="tabLogin" class="tab-btn active" onclick="switchAuthMode('login')">Sign In</button>
         <button id="tabRegister" class="tab-btn" onclick="switchAuthMode('register')">Create Account</button>
       </div>
 
-      <div id="registerFields" style="display:none;">
-        <label class="field-label">Full Name</label>
-        <input id="authFullName" class="input-box" type="text" placeholder="e.g. Gotora Philemon" />
-        <label class="field-label">Creator Handle</label>
-        <input id="authHandle" class="input-box" type="text" placeholder="e.g. simba_moves" />
-      </div>
+      <!-- SIGN IN VIEW -->
+      <div id="loginFields">
+        <label class="field-label" style="margin-top:4px;">Phone Number / Account Number</label>
+        <input id="authLoginId" class="input-box" type="text" placeholder="255712345678 au KVR-0001" autocomplete="username" />
 
-      <label class="field-label">Phone Number (Tanzania — Lazima)*</label>
-      <input id="authPhone" class="input-box" type="tel" required placeholder="255712345678" />
-
-      <label class="field-label">Password</label>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input id="authPassword" class="input-box" type="password" placeholder="••••••••" style="flex:1;" />
-        <button type="button" class="btn-glass" style="padding:11px 12px;" onclick="togglePasswordVisibility('authPassword', this)" title="Ona / Ficha Password">👁️</button>
-      </div>
-
-      <!-- Sehemu ya kubadilisha password kwa mwanachama aliyekwishaingia -->
-      <div id="changePasswordBox" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1);">
-        <div style="font-size:12px;font-weight:800;color:#FCD34D;margin-bottom:6px;">🔐 Badilisha Password</div>
-        <label class="field-label" style="margin-top:6px;">Password ya Sasa</label>
-        <input id="currentPasswordInput" class="input-box" type="password" placeholder="Password ya sasa" />
-        <label class="field-label" style="margin-top:6px;">Password Mpya</label>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input id="newPasswordInput" class="input-box" type="password" placeholder="Password mpya" style="flex:1;" />
-          <button type="button" class="btn-glass" style="padding:11px 12px;" onclick="togglePasswordVisibility('newPasswordInput', this)" title="Ona / Ficha Password Mpya">👁️</button>
+        <label class="field-label">Password</label>
+        <div style="position:relative;display:flex;align-items:center;">
+          <input id="authLoginPassword" class="input-box" type="password" placeholder="Weka password yako" autocomplete="current-password" style="padding-right:44px;" />
+          <button type="button" onclick="togglePasswordVisibility('authLoginPassword', this)" style="position:absolute;right:10px;background:none;border:none;color:#A1A1AA;font-size:16px;cursor:pointer;" title="Ona / Ficha Password">👁️</button>
         </div>
-        <button type="button" class="btn-glass" style="width:100%;margin-top:10px;" onclick="submitChangePassword()">Hifadhi Password Mpya</button>
+
+        <button class="btn-primary" style="width:100%;margin-top:16px;padding:13px 18px;border-radius:15px;" onclick="submitAuth()">Ingia</button>
+
+        <div style="margin-top:12px;text-align:center;">
+          <button type="button" onclick="toggleForgotPasswordPanel()" style="background:none;border:none;color:#FCD34D;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;">
+            Nimesahau nywila?
+          </button>
+        </div>
+
+        <!-- Inajitokeza tu akibonyeza "Nimesahau nywila?" -->
+        <div id="forgotPasswordPanel" style="display:none;margin-top:14px;padding:14px;border-radius:18px;background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.28);">
+          <div style="font-size:12.5px;font-weight:800;color:#FCD34D;margin-bottom:8px;">🔐 Badili Nywila Yako</div>
+
+          <label class="field-label" style="margin-top:6px;">Phone Number / Account Number</label>
+          <input id="resetIdInput" class="input-box" type="text" placeholder="255712345678 au KVR-0001" />
+
+          <label class="field-label" style="margin-top:8px;">Password Mpya</label>
+          <div style="position:relative;display:flex;align-items:center;">
+            <input id="resetNewPasswordInput" class="input-box" type="password" placeholder="Andika password mpya" style="padding-right:44px;" />
+            <button type="button" onclick="togglePasswordVisibility('resetNewPasswordInput', this)" style="position:absolute;right:10px;background:none;border:none;color:#A1A1AA;font-size:16px;cursor:pointer;" title="Ona / Ficha Password">👁️</button>
+          </div>
+
+          <button type="button" class="btn-primary" style="width:100%;margin-top:12px;padding:11px 16px;border-radius:13px;" onclick="submitResetPassword()">Hifadhi Password Mpya</button>
+        </div>
       </div>
 
-  <!-- Studio Upload Modal -->
-  <div id="studioModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('studioModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>✨ Publish Signature Style</h3>
-        <button class="close-x" onclick="closeModal('studioModal')">✕</button>
+      <!-- CREATE ACCOUNT VIEW (Full Name, Phone Number, Create Password pekee) -->
+      <div id="registerFields" style="display:none;">
+        <label class="field-label" style="margin-top:4px;">Full Name</label>
+        <input id="authFullName" class="input-box" type="text" placeholder="Jina lako kamili" autocomplete="name" />
+
+        <label class="field-label">Phone Number</label>
+        <input id="authPhone" class="input-box" type="tel" placeholder="255712345678" autocomplete="tel" />
+
+        <label class="field-label">Create Password</label>
+        <div style="position:relative;display:flex;align-items:center;">
+          <input id="authPassword" class="input-box" type="password" placeholder="Tengeneza password" autocomplete="new-password" style="padding-right:44px;" />
+          <button type="button" onclick="togglePasswordVisibility('authPassword', this)" style="position:absolute;right:10px;background:none;border:none;color:#A1A1AA;font-size:16px;cursor:pointer;" title="Ona / Ficha Password">👁️</button>
+        </div>
+
+        <button class="btn-primary" style="width:100%;margin-top:16px;padding:13px 18px;border-radius:15px;" onclick="submitAuth()">Fungua Akaunti</button>
       </div>
 
-      <label class="field-label">Style Title</label>
-      <input id="styleTitleInput" class="input-box" type="text" placeholder="e.g. Kigamboni Sunset Step" />
+      <div id="kvrRegBadge" style="display:none;margin-top:12px;padding:10px;border-radius:12px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);font-size:12px;color:#FCD34D;text-align:center;">
+        Namba yako ya Kivuruge: <strong id="kvrRegNumber">—</strong>
+      </div>
 
-      <label class="field-label">Category</label>
-      <select id="styleCategoryInput" class="input-box">
-        <option value="ubosi">😎 Bosi wa Kufikirika</option>
-        <option value="shoo">🕺 Mchezo wa Mwendo</option>
-        <option value="utani">⚔️ Lipiza Kisasi / Utani</option>
-        <option value="mwendo">😱 Vituko Visivyotarajiwa</option>
-      </select>
-
-      <label class="field-label">Preview Video (MP4 / MOV)</label>
-      <input id="styleVideoInput" class="input-box" type="file" accept="video/*" />
-
-      <button class="btn-primary" style="width:100%;margin-top:16px;" onclick="publishNewStyle()">Publish & Earn Royalties</button>
-      <div id="studioMsg" class="status-msg"></div>
+      <div id="authMsg" class="status-msg" style="text-align:center;"></div>
     </div>
   </div>
-
   <!-- VIP Snippe Wallet Modal -->
   <div id="walletModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('walletModal')">
     <div class="modal-sheet">
