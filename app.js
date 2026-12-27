@@ -149,7 +149,7 @@ async function submitAuth() {
 
   const endpoint = authMode === "register" ? "/v1/auth/register" : "/v1/auth/login";
   const body = authMode === "register"
-    ? { phone_number: phone, password, handle, full_name: fullName }
+    ? { phone_number: phone, password, handle, full_name: fullName } 
     : { phone_number: phone, password };
 
   try {
