@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
-let currentFeedSource = "community";
+let currentFeedSource = "community"; 
 let chatPollTimer = null;
 
 const BLOCKED_WORDS_JS = [
@@ -783,7 +783,28 @@ async function setShabiki(styleId, isShabiki) {
       headers: { "Authorization": `Bearer ${token}` },
       body: fd
     });
-    const UI_TEXT = {
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.warn(data.detail || "Shabiki update failed");
+      return;
+    }
+
+    if (countEl && typeof data.shabiki_count === "number") {
+      countEl.textContent = data.shabiki_count;
+    }
+
+    if (yesBtn && noBtn) {
+      yesBtn.style.background = isShabiki ? "#22C55E" : "rgba(34,197,94,0.12)";
+      yesBtn.style.color = isShabiki ? "#09090B" : "#4ADE80";
+      noBtn.style.background = !isShabiki ? "#EF4444" : "rgba(239,68,68,0.12)";
+      noBtn.style.color = !isShabiki ? "#FFFFFF" : "#F87171";
+    }
+  } catch (e) {
+    console.warn("Shabiki network error:", e);
+  }
+}
+
+const UI_TEXT = {
   sw: {
     badge: "😂 MVURUGE RAFIKI • MATUKIO YA KITAA",
     heroTitle: "Chagua Tukio. Weka Picha ya Rafiki. Mvuruge WhatsApp!",
@@ -795,10 +816,6 @@ async function setShabiki(styleId, isShabiki) {
     officialTab: "🎬 Matukio ya Kivuruge",
     communityTab: "🔥 Ya Wanachama",
     createDock: "+ Create",
-    navFeed: "Feed",
-    navChat: "Chat",
-    navWallet: "Wallet",
-    navAccount: "Account",
     useBtn: "⚡ Nivuruge"
   },
   en: {
@@ -812,10 +829,6 @@ async function setShabiki(styleId, isShabiki) {
     officialTab: "🎬 Kivuruge Official",
     communityTab: "🔥 Community Feed",
     createDock: "+ Create",
-    navFeed: "Feed",
-    navChat: "Chat",
-    navWallet: "Wallet",
-    navAccount: "Account",
     useBtn: "⚡ Remix Now"
   }
 };
@@ -867,23 +880,3 @@ function toggleLanguage() {
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(getCurrentLang());
 });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      console.warn(data.detail || "Shabiki update failed");
-      return;
-    }
-
-    if (countEl && typeof data.shabiki_count === "number") {
-      countEl.textContent = data.shabiki_count;
-    }
-
-    if (yesBtn && noBtn) {
-      yesBtn.style.background = isShabiki ? "#22C55E" : "rgba(34,197,94,0.12)";
-      yesBtn.style.color = isShabiki ? "#09090B" : "#4ADE80";
-      noBtn.style.background = !isShabiki ? "#EF4444" : "rgba(239,68,68,0.12)";
-      noBtn.style.color = !isShabiki ? "#FFFFFF" : "#F87171";
-    }
-  } catch (e) {
-    console.warn("Shabiki network error:", e);
-  }
-}
