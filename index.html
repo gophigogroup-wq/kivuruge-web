@@ -1,96 +1,107 @@
-<!DOCTYPE html>  
-<html lang="en" class="dark">
+<!DOCTYPE html>
+<html lang="sw" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#09090B" />
-  <title>Kivuruge — AI Motion & Style Royalty Network</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF5A1F'/%3E%3Cstop offset='100%25' stop-color='%23F59E0B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%2309090B'/%3E%3Cpath d='M56 42h26v46l38-46h32l-44 51 47 57h-33l-34-43-6 7v36H56V42z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#07070A" />
+  <title>Kivuruge — AI Motion, Comedy & Style Royalty Network</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF3B30'/%3E%3Cstop offset='100%25' stop-color='%23F59E0B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%2307070A'/%3E%3Cpath d='M56 42h26v46l38-46h32l-44 51 47 57h-33l-34-43-6 7v36H56V42z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #09090B;
-      --surface: #121216;
-      --surface-2: #18181F;
+      --bg: #07070A;
+      --surface: rgba(18, 18, 24, 0.85);
+      --surface-solid: #121218;
+      --surface-2: #1A1A23;
       --border: rgba(255, 255, 255, 0.08);
-      --border-gold: rgba(245, 158, 11, 0.28);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --border-accent: rgba(255, 59, 48, 0.35);
+      --red: #FF3B30;
       --flame: #FF5A1F;
       --gold: #F59E0B;
       --text: #FAFAFA;
       --muted: #A1A1AA;
-      --grad: linear-gradient(135deg, #FF5A1F 0%, #F59E0B 100%);
+      --grad: linear-gradient(135deg, #FF3B30 0%, #FF6B2C 55%, #F59E0B 100%);
+      --grad-soft: linear-gradient(135deg, rgba(255, 59, 48, 0.18), rgba(245, 158, 11, 0.12));
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 15% 0%, rgba(255, 90, 31, 0.14) 0%, transparent 40%),
-        radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.10) 0%, transparent 38%);
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(255, 59, 48, 0.22), transparent 60%),
+        radial-gradient(circle at 90% 20%, rgba(245, 158, 11, 0.12), transparent 40%),
+        radial-gradient(circle at 10% 60%, rgba(255, 90, 31, 0.08), transparent 45%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 96px;
+      padding-bottom: 105px;
       overflow-x: hidden;
     }
 
+    /* Top Glass Header */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(9, 9, 11, 0.78);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: rgba(7, 7, 10, 0.72);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      max-width: 560px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 12px 16px;
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       text-decoration: none;
     }
 
     .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: var(--grad);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 18px;
-      color: #09090B;
-      box-shadow: 0 6px 20px rgba(255, 90, 31, 0.35);
+      font-size: 19px;
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(255, 59, 48, 0.42);
     }
 
     .brand-title {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: -0.03em;
-      background: linear-gradient(90deg, #FFFFFF 0%, #FDE68A 100%);
+      background: linear-gradient(90deg, #FFFFFF 0%, #FFE4B5 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .brand-sub {
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--gold);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
     }
 
@@ -104,32 +115,37 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
       background: rgba(245, 158, 11, 0.12);
-      border: 1px solid var(--border-gold);
+      border: 1px solid rgba(245, 158, 11, 0.32);
       color: #FCD34D;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .join-btn {
-      padding: 8px 15px;
-      border-radius: 999px;
-      border: none;
-      background: var(--grad);
-      color: #09090B;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 16px rgba(255, 90, 31, 0.3);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
+    .coin-pill:hover { transform: translateY(-1px); background: rgba(245, 158, 11, 0.2); }
 
+    .join-btn {
+      padding: 9px 17px;
+      border-radius: 999px;
+      border: none;
+      background: var(--grad);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 59, 48, 0.38);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .join-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(255, 59, 48, 0.5); }
+
+    /* Category Pills */
     .cat-strip {
-      max-width: 560px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 10px 16px 12px;
+      padding: 8px 18px 13px;
       display: flex;
       gap: 8px;
       overflow-x: auto;
@@ -138,132 +154,224 @@
     .cat-strip::-webkit-scrollbar { display: none; }
 
     .cat-chip {
-      padding: 7px 15px;
+      padding: 8px 16px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.04);
       color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.2s ease;
     }
-
+    .cat-chip:hover { color: #FFF; border-color: var(--border-strong); }
     .cat-chip.active {
       background: var(--grad);
-      color: #09090B;
+      color: #FFFFFF;
       border-color: transparent;
-      font-weight: 800;
-      box-shadow: 0 4px 14px rgba(255, 90, 31, 0.28);
+      box-shadow: 0 6px 18px rgba(255, 59, 48, 0.32);
     }
 
+    /* Main Container */
     .container {
-      max-width: 560px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 8px 16px 24px;
+      padding: 18px 18px 28px;
     }
 
+    /* Hero Section */
     .hero-card {
       position: relative;
-      border-radius: 22px;
-      padding: 18px 18px;
-      margin-bottom: 18px;
-      background: linear-gradient(145deg, rgba(24, 24, 31, 0.95) 0%, rgba(15, 15, 20, 0.98) 100%);
-      border: 1px solid var(--border-gold);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      border-radius: 28px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      background:
+        linear-gradient(145deg, rgba(22, 22, 30, 0.94) 0%, rgba(11, 11, 16, 0.96) 100%);
+      border: 1px solid var(--border-accent);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
       overflow: hidden;
     }
 
-    .hero-card::after {
+    .hero-card::before {
       content: "";
       position: absolute;
-      top: -40px;
-      right: -40px;
-      width: 150px;
-      height: 150px;
-      background: radial-gradient(circle, rgba(255, 90, 31, 0.28), transparent 70%);
+      inset: 0;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(255, 59, 48, 0.24), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.14), transparent 42%);
       pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
     }
 
     .hero-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       color: #FCD34D;
       background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      padding: 4px 10px;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 5px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
 
     .hero-title {
-      font-size: 20px;
+      font-size: clamp(24px, 4.2vw, 38px);
       font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E4E4E7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .hero-desc {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.45;
-      margin-bottom: 14px;
+      font-size: clamp(13.5px, 1.8vw, 15.5px);
+      color: #B4B4BD;
+      line-height: 1.55;
+      margin-bottom: 16px;
+      max-width: 600px;
     }
-    <div style="margin-bottom:14px; padding:10px 12px; ...">
-      <strong style="color:#FBBF24;">🏆 Changamoto ya Wiki:</strong>
-      <span style="color:#FAFAFA;">"Nani anacheza vibaya zaidi kwenye harusi huku akijifanya ndiye mwenye sherehe?"</span>
-    </div>
-    
+
+    .challenge-banner {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      font-size: 13px;
+      line-height: 1.45;
+      max-width: 640px;
+    }
+
     .hero-cta-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
+      max-width: 440px;
     }
 
     .btn-primary {
       flex: 1;
-      padding: 11px 16px;
+      min-width: 170px;
+      padding: 12px 18px;
       border-radius: 14px;
       border: none;
       background: var(--grad);
-      color: #09090B;
-      font-size: 13px;
+      color: #FFFFFF;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(255, 90, 31, 0.32);
+      box-shadow: 0 10px 26px rgba(255, 59, 48, 0.36);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(255, 59, 48, 0.48); }
 
     .btn-glass {
-      padding: 11px 14px;
+      padding: 12px 16px;
       border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255,255,255,0.22); }
+
+    /* Feed Source Tabs */
+    .feed-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-row {
+      display: flex;
+      gap: 6px;
+      background: #14141B;
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--grad);
+      color: #FFFFFF;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(255, 59, 48, 0.3);
+    }
+
+    /* Responsive Video Grid */
+    #stylesFeed {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 720px) {
+      #stylesFeed {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1040px) {
+      #stylesFeed {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
     .style-card {
-      background: var(--surface);
+      background: var(--surface-solid);
       border: 1px solid var(--border);
       border-radius: 24px;
       overflow: hidden;
-      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
     .style-card:hover {
-      border-color: rgba(255, 90, 31, 0.35);
+      transform: translateY(-4px);
+      border-color: rgba(255, 59, 48, 0.45);
+      box-shadow: 0 28px 60px rgba(255, 59, 48, 0.14);
     }
 
     .style-card-header {
-      padding: 14px 16px;
+      padding: 14px 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -274,6 +382,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .avatar-ring {
@@ -298,23 +407,27 @@
     }
 
     .style-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
     }
 
     .creator-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
     }
 
     .price-tag {
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       background: rgba(245, 158, 11, 0.14);
-      border: 1px solid var(--border-gold);
+      border: 1px solid rgba(245, 158, 11, 0.3);
       color: #FCD34D;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       white-space: nowrap;
     }
@@ -324,7 +437,7 @@
       background: #000;
       width: 100%;
       aspect-ratio: 9 / 12;
-      max-height: 480px;
+      max-height: 440px;
       overflow: hidden;
     }
 
@@ -339,53 +452,55 @@
       position: absolute;
       top: 12px;
       left: 12px;
+      z-index: 4;
       padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(9, 9, 11, 0.65);
+      background: rgba(7, 7, 10, 0.68);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 11px;
-      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 10.5px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: #FDE68A;
     }
 
     .style-card-footer {
-      padding: 13px 16px;
+      padding: 13px 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      margin-top: auto;
       background: rgba(255, 255, 255, 0.02);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     .royalty-stat {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       font-weight: 600;
     }
 
-    .royalty-stat strong {
-      color: #FCD34D;
-    }
+    .royalty-stat strong { color: #FCD34D; }
 
     .use-style-btn {
-      padding: 9px 16px;
+      padding: 9px 15px;
       border-radius: 12px;
       border: none;
       background: var(--grad);
-      color: #09090B;
+      color: #FFFFFF;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(255, 59, 48, 0.3);
     }
 
     .skeleton-card {
-      height: 360px;
+      height: 380px;
       border-radius: 24px;
-      margin-bottom: 18px;
-      background: linear-gradient(110deg, #121216 25%, #1E1E26 50%, #121216 75%);
+      background: linear-gradient(110deg, #121218 25%, #1E1E28 50%, #121218 75%);
       background-size: 200% 100%;
       animation: shimmer 1.4s infinite linear;
       border: 1px solid var(--border);
@@ -396,24 +511,25 @@
       100% { background-position: -200% 0; }
     }
 
+    /* Floating Glass Bottom Dock */
     .bottom-dock {
       position: fixed;
-      bottom: 14px;
+      bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 24px);
-      max-width: 520px;
+      max-width: 540px;
       z-index: 50;
-      background: rgba(18, 18, 22, 0.86);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 22px;
-      padding: 8px 10px;
+      background: rgba(16, 16, 22, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-around;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82);
     }
 
     .dock-item {
@@ -429,27 +545,21 @@
       cursor: pointer;
       padding: 6px 10px;
       position: relative;
+      transition: color 0.15s ease;
     }
-
-    .dock-item.active, .dock-item:hover {
-      color: #FFFFFF;
-    }
-
-    .dock-icon {
-      font-size: 18px;
-      line-height: 1;
-    }
+    .dock-item.active, .dock-item:hover { color: #FFFFFF; }
+    .dock-icon { font-size: 18px; line-height: 1; }
 
     .dock-create {
       background: var(--grad);
-      color: #09090B;
+      color: #FFFFFF;
       border: none;
       border-radius: 16px;
-      padding: 10px 18px;
-      font-size: 12px;
+      padding: 10px 20px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(255, 90, 31, 0.4);
+      box-shadow: 0 8px 24px rgba(255, 59, 48, 0.45);
     }
 
     .live-dot {
@@ -460,33 +570,33 @@
       height: 7px;
       border-radius: 50%;
       background: #22C55E;
-      box-shadow: 0 0 8px #22C55E;
+      box-shadow: 0 0 10px #22C55E;
     }
 
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(12px);
+      background: rgba(0, 0, 0, 0.80);
+      backdrop-filter: blur(14px);
       display: none;
       align-items: flex-end;
       justify-content: center;
       padding: 16px;
     }
-
     @media (min-width: 600px) {
       .modal-backdrop { align-items: center; }
     }
 
     .modal-sheet {
       width: 100%;
-      max-width: 460px;
-      background: #121216;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      max-width: 470px;
+      background: #121218;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 26px;
       padding: 22px;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
       max-height: 88vh;
       overflow-y: auto;
     }
@@ -497,18 +607,14 @@
       justify-content: space-between;
       margin-bottom: 16px;
     }
-
-    .modal-head h3 {
-      font-size: 18px;
-      font-weight: 800;
-    }
+    .modal-head h3 { font-size: 18px; font-weight: 800; }
 
     .close-x {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       color: #fff;
       font-size: 16px;
       cursor: pointer;
@@ -527,44 +633,14 @@
       width: 100%;
       padding: 12px 14px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: #1A1A22;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #1A1A23;
       color: #FFFFFF;
       font-size: 14px;
       font-family: inherit;
       outline: none;
     }
-
-    .input-box:focus {
-      border-color: var(--flame);
-    }
-
-    .tab-row {
-      display: flex;
-      gap: 8px;
-      background: #1A1A22;
-      padding: 4px;
-      border-radius: 14px;
-      margin-bottom: 12px;
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 9px;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--grad);
-      color: #09090B;
-      font-weight: 800;
-    }
+    .input-box:focus { border-color: var(--red); }
 
     .coin-pack-grid {
       display: grid;
@@ -574,15 +650,14 @@
     }
 
     .coin-pack {
-      padding: 11px;
+      padding: 12px;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: #1A1A22;
+      background: #1A1A23;
       color: #fff;
       text-align: left;
       cursor: pointer;
     }
-
     .coin-pack.selected {
       border-color: var(--gold);
       background: rgba(245, 158, 11, 0.14);
@@ -604,7 +679,7 @@
       gap: 9px;
       padding: 12px;
       border-radius: 18px;
-      background: #0D0D11;
+      background: #0B0B0F;
       border: 1px solid var(--border);
       margin-bottom: 10px;
     }
@@ -617,7 +692,7 @@
     }
 
     .emoji-btn {
-      background: #1A1A22;
+      background: #1A1A23;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 5px 9px;
@@ -636,8 +711,8 @@
       cursor: pointer;
     }
     .remix-chip.active, .vibe-chip.active {
-      border-color: #FF9933;
-      background: rgba(255,153,51,0.22);
+      border-color: var(--flame);
+      background: rgba(255,90,31,0.22);
       color: #fff;
     }
   </style>
@@ -651,7 +726,7 @@
         <div class="brand-logo">K</div>
         <div>
           <div class="brand-title">KIVURUGE</div>
-          <div class="brand-sub">Style Royalty Network</div>
+          <div class="brand-sub">AI Comedy & Style Network</div>
         </div>
       </a>
       <div class="header-actions">
@@ -659,44 +734,49 @@
           <span>🪙</span>
           <span id="coinBalance">0 Coins</span>
         </button>
-        <button type="button" class="btn-glass" style="padding:7px 10px;font-size:11px;" onclick="toggleAdminMode()" title="Admin Delete Mode">🛡️ Admin</button>
+        <button type="button" class="btn-glass" style="padding:8px 11px;font-size:11px;border-radius:999px;" onclick="toggleAdminMode()" title="Admin Delete Mode">🛡️ Admin</button>
         <button id="joinBtn" class="join-btn" onclick="openModal('authModal')">Join</button>
       </div>
     </div>
 
     <div class="cat-strip">
-       <button class="cat-chip active" onclick="selectCategory('all', this)">🔥 Mzaha wa Mtaa</button>
-       <button class="cat-chip" onclick="selectCategory('ubosi', this)">😎 Bosi wa Kufikirika</button>
-       <button class="cat-chip" onclick="selectCategory('shoo', this)">🕺 Mchezo wa Mwendo</button>
-       <button class="cat-chip" onclick="selectCategory('utani', this)">⚔️ Lipiza Kisasi</button>
-       <button class="cat-chip" onclick="selectCategory('mwendo', this)">😱 Vituko Visivyotarajiwa</button>
+      <button class="cat-chip active" onclick="selectCategory('all', this)">🔥 Mzaha wa Mtaa</button>
+      <button class="cat-chip" onclick="selectCategory('ubosi', this)">😎 Bosi wa Kufikirika</button>
+      <button class="cat-chip" onclick="selectCategory('shoo', this)">🕺 Mchezo wa Mwendo</button>
+      <button class="cat-chip" onclick="selectCategory('utani', this)">⚔️ Lipiza Kisasi</button>
+      <button class="cat-chip" onclick="selectCategory('mwendo', this)">😱 Vituko Visivyotarajiwa</button>
     </div>
-   </header>
+  </header>
 
   <!-- Main Stage -->
   <main class="container">
     <section class="hero-card">
-      <div class="hero-badge">😂 VURUGA RAFIKI • MATUKIO YA KITAA</div>
-      <h1 class="hero-title">Chagua Tukio. Weka Picha ya Rafiki. Mvuruge WhatsApp!</h1>
-      <p class="hero-desc">Chagua tukio rasmi la Kivuruge au pakia tukio lako mwenyewe, weka picha ya rafiki yako, na umtumie video ya utani papo hapo.</p>
+      <div class="hero-inner">
+        <div class="hero-badge">😂 VURUGA RAFIKI • MATUKIO YA KITAA</div>
+        <h1 class="hero-title">Chagua Tukio. Weka Picha ya Rafiki. Mvuruge WhatsApp!</h1>
+        <p class="hero-desc">Huhitaji kamera ya studio — lete kituko tu! Chagua tukio rasmi la Kivuruge au pakia lako mwenyewe, badilisha sura kwa AI, na uwachekeshe wenzako papo hapo.</p>
 
-      <div style="margin-bottom:14px; padding:10px 12px; border-radius:14px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.28); font-size:12px;">
-        <strong style="color:#FBBF24;">🏆 Changamoto ya Wiki:</strong>
-        <span style="color:#FAFAFA;">"Nani anacheza vibaya zaidi kwenye harusi huku akijifanya ndiye mwenye sherehe?"</span>
-      </div>
+        <div class="challenge-banner">
+          <strong style="color:#FBBF24;white-space:nowrap;">🏆 Changamoto ya Wiki:</strong>
+          <span style="color:#FAFAFA;">"Nani anacheza vibaya zaidi kwenye harusi huku akijifanya ndiye mwenye sherehe?"</span>
+        </div>
 
-      <div class="hero-cta-row">
-        <button class="btn-primary" onclick="openStudioModal()">+ Pakia Tukio Lako</button>
-        <button class="btn-glass" onclick="openChatDrawer()">💬 Live Lounge</button>
+        <div class="hero-cta-row">
+          <button class="btn-primary" onclick="openStudioModal()">+ Pakia Tukio Lako</button>
+          <button class="btn-glass" onclick="openChatDrawer()">💬 Live Lounge</button>
+        </div>
       </div>
     </section>
-    <!-- Tabu 2 Kuu za Mteja -->
-    <div class="tab-row" style="margin-bottom:16px;">
-      <button id="tabOfficialFeed" class="tab-btn" onclick="switchFeedSource('official', this)">🎬 Matukio ya Kivuruge</button>
-      <button id="tabCommunityFeed" class="tab-btn active" onclick="switchFeedSource('community', this)">🔥 Ya Wanachama</button>
+
+    <div class="feed-toolbar">
+      <div class="tab-row">
+        <button id="tabOfficialFeed" class="tab-btn" onclick="switchFeedSource('official', this)">🎬 Matukio ya Kivuruge</button>
+        <button id="tabCommunityFeed" class="tab-btn active" onclick="switchFeedSource('community', this)">🔥 Ya Wanachama</button>
+      </div>
     </div>
 
     <div id="stylesFeed">
+      <div class="skeleton-card"></div>
       <div class="skeleton-card"></div>
       <div class="skeleton-card"></div>
     </div>
@@ -732,7 +812,7 @@
         <button class="close-x" onclick="closeModal('authModal')">✕</button>
       </div>
 
-      <div class="tab-row">
+      <div class="tab-row" style="margin-bottom:12px;">
         <button id="tabLogin" class="tab-btn active" onclick="switchAuthMode('login')">Sign In</button>
         <button id="tabRegister" class="tab-btn" onclick="switchAuthMode('register')">Create Account</button>
       </div>
@@ -772,10 +852,10 @@
 
       <label class="field-label">Category</label>
       <select id="styleCategoryInput" class="input-box">
-        <option value="dance">💃 Dance</option>
-        <option value="laugh">😂 Laugh</option>
-        <option value="walk">🚶 Walk</option>
-        <option value="speech">🎙️ Speech</option>
+        <option value="ubosi">😎 Bosi wa Kufikirika</option>
+        <option value="shoo">🕺 Mchezo wa Mwendo</option>
+        <option value="utani">⚔️ Lipiza Kisasi / Utani</option>
+        <option value="mwendo">😱 Vituko Visivyotarajiwa</option>
       </select>
 
       <label class="field-label">Preview Video (MP4 / MOV)</label>
@@ -794,13 +874,13 @@
         <button class="close-x" onclick="closeModal('walletModal')">✕</button>
       </div>
 
-      <div style="background:linear-gradient(135deg,#1D1B26,#13131A);border:1px solid var(--border-gold);border-radius:18px;padding:16px;margin-bottom:14px;">
+      <div style="background:linear-gradient(135deg,#1D1B26,#13131A);border:1px solid rgba(245,158,11,0.3);border-radius:18px;padding:16px;margin-bottom:14px;">
         <div style="font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;">Available Fan Coins</div>
         <div id="walletUserCoins" style="font-size:26px;font-weight:800;margin:4px 0;">0 Coins</div>
         <div style="font-size:12px;color:var(--muted);">Creator Royalties Available: <strong id="walletCreatorTzs" style="color:#4ADE80;">0 TZS</strong></div>
       </div>
 
-      <div class="tab-row">
+      <div class="tab-row" style="margin-bottom:12px;">
         <button id="tabTopup" class="tab-btn active" onclick="switchWalletTab('topup')">Top Up (Mobile Money)</button>
         <button id="tabWithdraw" class="tab-btn" onclick="switchWalletTab('withdraw')">Cash Out Royalties</button>
       </div>
@@ -864,17 +944,17 @@
       <textarea id="chatInput" class="input-box" rows="2" placeholder="Drop a vibe (max 30 words)..." oninput="updateChatWordCount()"></textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
         <span id="chatWordCounter" style="font-size:12px;font-weight:700;color:#4ADE80;">0 / 30 words</span>
-        <button id="chatSendBtn" class="btn-primary" style="flex:0;padding:9px 20px;" onclick="sendChatMessage()">Send</button>
+        <button id="chatSendBtn" class="btn-primary" style="flex:0;min-width:90px;padding:9px 20px;" onclick="sendChatMessage()">Send</button>
       </div>
     </div>
   </div>
 
   <!-- KIVURUGE REMIX STUDIO DRAWER -->
-  <div id="remixModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); backdrop-filter:blur(10px); z-index:9999; align-items:flex-end; justify-content:center;">
-    <div style="width:100%; max-width:480px; background:#111115; border:1px solid rgba(255,153,51,0.35); border-radius:24px 24px 0 0; padding:20px; color:#fff; box-shadow:0 -12px 40px rgba(0,0,0,0.6); max-height:90vh; overflow-y:auto;">
+  <div id="remixModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); backdrop-filter:blur(12px); z-index:9999; align-items:flex-end; justify-content:center;">
+    <div style="width:100%; max-width:480px; background:#121218; border:1px solid rgba(255,59,48,0.4); border-radius:26px 26px 0 0; padding:22px; color:#fff; box-shadow:0 -16px 50px rgba(0,0,0,0.75); max-height:90vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <div>
-          <div style="font-size:18px; font-weight:800; color:#FF9933;">⚡ Kivuruge Remix Studio</div>
+          <div style="font-size:18px; font-weight:800; color:#FF6B2C;">⚡ Kivuruge Remix Studio</div>
           <div id="remixStyleTitle" style="font-size:13px; color:#aaa;">Chagua style & vibe</div>
         </div>
         <button onclick="closeRemixModal()" style="background:rgba(255,255,255,0.08); border:none; color:#fff; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer;">×</button>
@@ -904,7 +984,7 @@
 
       <div style="margin-bottom:14px;">
         <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Weka Picha Yako / ya Rafiki (Selfie - AI Replace, Hiari)</label>
-        <input id="remixSelfieInput" type="file" accept="image/*" style="width:100%; padding:9px; border-radius:10px; border:1px dashed rgba(255,153,51,0.5); background:rgba(255,153,51,0.06); color:#fff; font-size:12px; box-sizing:border-box;">
+        <input id="remixSelfieInput" type="file" accept="image/*" style="width:100%; padding:9px; border-radius:10px; border:1px dashed rgba(255,90,31,0.55); background:rgba(255,90,31,0.06); color:#fff; font-size:12px; box-sizing:border-box;">
       </div>
 
       <div style="margin-bottom:14px;">
@@ -927,7 +1007,7 @@
         </div>
       </div>
 
-      <button id="remixSubmitBtn" onclick="submitFxRemix()" style="width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg,#FF6B35,#FFB703); color:#111; font-weight:800; font-size:15px; cursor:pointer;">
+      <button id="remixSubmitBtn" onclick="submitFxRemix()" style="width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg,#FF3B30,#F59E0B); color:#FFF; font-weight:800; font-size:15px; cursor:pointer;">
         ⚡ Nivuruge (<span id="remixPrice">15</span> Coins)
       </button>
 
