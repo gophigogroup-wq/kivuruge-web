@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="sw" class="dark"> 
 <head>    
   <meta charset="UTF-8" />
@@ -826,16 +826,23 @@
       <input id="authPhone" class="input-box" type="tel" required placeholder="255712345678" />
 
       <label class="field-label">Password</label>
-      <input id="authPassword" class="input-box" type="password" placeholder="••••••••" />
-
-      <div id="kvrRegBadge" style="display:none;margin-top:12px;padding:10px;border-radius:12px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);font-size:12px;color:#FCD34D;text-align:center;">
-        Namba yako ya Kivuruge: <strong id="kvrRegNumber">—</strong>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="authPassword" class="input-box" type="password" placeholder="••••••••" style="flex:1;" />
+        <button type="button" class="btn-glass" style="padding:11px 12px;" onclick="togglePasswordVisibility('authPassword', this)" title="Ona / Ficha Password">👁️</button>
       </div>
 
-      <button class="btn-primary" style="width:100%;margin-top:16px;" onclick="submitAuth()">Continue</button>
-      <div id="authMsg" class="status-msg"></div>
-    </div>
-  </div>
+      <!-- Sehemu ya kubadilisha password kwa mwanachama aliyekwishaingia -->
+      <div id="changePasswordBox" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1);">
+        <div style="font-size:12px;font-weight:800;color:#FCD34D;margin-bottom:6px;">🔐 Badilisha Password</div>
+        <label class="field-label" style="margin-top:6px;">Password ya Sasa</label>
+        <input id="currentPasswordInput" class="input-box" type="password" placeholder="Password ya sasa" />
+        <label class="field-label" style="margin-top:6px;">Password Mpya</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="newPasswordInput" class="input-box" type="password" placeholder="Password mpya" style="flex:1;" />
+          <button type="button" class="btn-glass" style="padding:11px 12px;" onclick="togglePasswordVisibility('newPasswordInput', this)" title="Ona / Ficha Password Mpya">👁️</button>
+        </div>
+        <button type="button" class="btn-glass" style="width:100%;margin-top:10px;" onclick="submitChangePassword()">Hifadhi Password Mpya</button>
+      </div>
 
   <!-- Studio Upload Modal -->
   <div id="studioModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('studioModal')">
