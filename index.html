@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw" class="dark"> 
-<head>   
+<head>    
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#07070A" />
@@ -723,16 +723,19 @@
         </div>
       </a>
       <div class="header-actions">
-        <button class="coin-pill" onclick="openWalletModal()">
-          <span>🪙</span>
-          <span id="coinBalance">0 Coins</span>
+        <button type="button" class="coin-pill" onclick="openWalletModal()" title="Angalia au Ongeza Salio">
+          <span>💳</span>
+          <span id="coinBalance">0 TZS</span>
+        </button>
+        <button type="button" class="join-btn" style="padding:8px 11px;" onclick="openWalletModal(); switchWalletTab('topup');" title="Ongeza Salio">
+          + TZS
         </button>
         <button type="button" id="langToggleBtn" class="btn-glass" style="padding:8px 11px;font-size:11px;border-radius:999px;" onclick="toggleLanguage()" title="Switch Language SW / EN">
           🌍 SW | EN
         </button>
         <button id="joinBtn" class="join-btn" onclick="openModal('authModal')">Join</button>
       </div>
-    </div>
+      </div>
 
     <div class="cat-strip">
       <button class="cat-chip active" onclick="selectCategory('all', this)">🔥 Mzaha wa Mtaa</button>
