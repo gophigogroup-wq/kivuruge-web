@@ -10,7 +10,7 @@ const BLOCKED_WORDS_JS = [
 ];
 
 function containsBlockedContent(textVal) {
-  const lower = String(textVal || "").toLowerCase();
+  const lower = String(textVal || "").toLowerCase(); 
   return BLOCKED_WORDS_JS.some(w => lower.includes(w));
 }
 
@@ -783,6 +783,90 @@ async function setShabiki(styleId, isShabiki) {
       headers: { "Authorization": `Bearer ${token}` },
       body: fd
     });
+    const UI_TEXT = {
+  sw: {
+    badge: "😂 MVURUGE RAFIKI • MATUKIO YA KITAA",
+    heroTitle: "Chagua Tukio. Weka Picha ya Rafiki. Mvuruge WhatsApp!",
+    heroDesc: "Huhitaji kamera ya studio — lete kituko tu! Chagua tukio rasmi la Kivuruge au pakia lako mwenyewe, badilisha sura kwa AI, na uwachekeshe wenzako papo hapo.",
+    challengeLabel: "🏆 Changamoto ya Wiki:",
+    challengeText: "\"Nani anacheza vibaya zaidi kwenye harusi huku akijifanya ndiye mwenye sherehe?\"",
+    uploadBtn: "+ Pakia Tukio Lako",
+    chatBtn: "💬 Live Lounge",
+    officialTab: "🎬 Matukio ya Kivuruge",
+    communityTab: "🔥 Ya Wanachama",
+    createDock: "+ Create",
+    navFeed: "Feed",
+    navChat: "Chat",
+    navWallet: "Wallet",
+    navAccount: "Account",
+    useBtn: "⚡ Nivuruge"
+  },
+  en: {
+    badge: "😂 ROAST A FRIEND • STREET COMEDY",
+    heroTitle: "Pick a Scene. Drop a Friend's Photo. Roast on WhatsApp!",
+    heroDesc: "No studio camera needed — just bring the vibe! Pick an official Kivuruge scene or upload your own, swap faces with AI, and make your crew laugh instantly.",
+    challengeLabel: "🏆 Weekly Challenge:",
+    challengeText: "\"Who dances worst at a wedding while acting like the host of the party?\"",
+    uploadBtn: "+ Upload Your Scene",
+    chatBtn: "💬 Live Lounge",
+    officialTab: "🎬 Kivuruge Official",
+    communityTab: "🔥 Community Feed",
+    createDock: "+ Create",
+    navFeed: "Feed",
+    navChat: "Chat",
+    navWallet: "Wallet",
+    navAccount: "Account",
+    useBtn: "⚡ Remix Now"
+  }
+};
+
+function getCurrentLang() {
+  return localStorage.getItem("kivuruge_lang") || "sw";
+}
+
+function applyLanguage(lang = getCurrentLang()) {
+  const chosen = UI_TEXT[lang] ? lang : "sw";
+  localStorage.setItem("kivuruge_lang", chosen);
+  document.documentElement.lang = chosen;
+  const t = UI_TEXT[chosen];
+
+  const badgeEl = document.querySelector(".hero-badge");
+  const titleEl = document.querySelector(".hero-title");
+  const descEl = document.querySelector(".hero-desc");
+  const chalLabelEl = document.querySelector(".challenge-banner strong");
+  const chalTextEl = document.querySelector(".challenge-banner span");
+  const uploadBtnEl = document.querySelector(".hero-cta-row .btn-primary");
+  const chatBtnEl = document.querySelector(".hero-cta-row .btn-glass");
+  const offTabEl = document.getElementById("tabOfficialFeed");
+  const comTabEl = document.getElementById("tabCommunityFeed");
+  const createDockEl = document.querySelector(".dock-create");
+  const langBtn = document.getElementById("langToggleBtn");
+
+  if (badgeEl) badgeEl.textContent = t.badge;
+  if (titleEl) titleEl.textContent = t.heroTitle;
+  if (descEl) descEl.textContent = t.heroDesc;
+  if (chalLabelEl) chalLabelEl.textContent = t.challengeLabel;
+  if (chalTextEl) chalTextEl.textContent = t.challengeText;
+  if (uploadBtnEl) uploadBtnEl.textContent = t.uploadBtn;
+  if (chatBtnEl) chatBtnEl.textContent = t.chatBtn;
+  if (offTabEl) offTabEl.textContent = t.officialTab;
+  if (comTabEl) comTabEl.textContent = t.communityTab;
+  if (createDockEl) createDockEl.textContent = t.createDock;
+  if (langBtn) langBtn.textContent = chosen === "sw" ? "🌍 SW | EN" : "🌍 EN | SW";
+
+  document.querySelectorAll(".use-style-btn").forEach(btn => {
+    btn.textContent = t.useBtn;
+  });
+}
+
+function toggleLanguage() {
+  const next = getCurrentLang() === "sw" ? "en" : "sw";
+  applyLanguage(next);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  applyLanguage(getCurrentLang());
+});
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       console.warn(data.detail || "Shabiki update failed");
