@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";  
-let currentFeedSource = "community";    
+let currentFeedSource = "community";     
 let chatPollTimer = null; 
 
 const BLOCKED_WORDS_JS = [ 
@@ -690,12 +690,27 @@ async function submitFxRemix() {
 
     const data = await resp.json();
     if (!resp.ok) {
-  if (typeof data.current_balance_tzs === "number") {
-    throw new Error(formatShortfallMessage(data.current_balance_tzs, data.required_tzs || 4000));
-  }
-  throw new Error(data.detail || `Error ${resp.status}`);
-}
+      if (typeof data.current_balance_tzs === "number") {
+        throw new Error(formatShortfallMessage(data.current_balance_tzs, data.required_tzs || 4000));
+      }
+      throw new Error(data.detail || `Error ${resp.status}`);
+    }
 
+    const paidTzs = Number(data.amount_tzs ?? data.coins_spent ?? 4000);
+    statusEl.textContent = `✅ Imekamilika (AI: ${data.ai_status})! Umelipa TZS ${paidTzs.toLocaleString()}.`;
+    window.lastRemixUrl = data.remix_url;
+    document.getElementById("remixPreviewVideo").src = data.remix_url;
+    document.getElementById("remixDownloadLink").href = data.remix_url;
+    document.getElementById("remixResultBox").style.display = "block";
+    showWhatsAppShareButton(data);
+    updateUserHeader();
+  } catch (err) {
+    statusEl.textContent = `❌ ${err.message}`;
+  } finally {
+    btn.disabled = false;
+    btn.style.opacity = "1";
+  }
+}
 window.lastRemixUrl = "";
 
 async function postRemixToFeed() {
