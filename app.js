@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
 let currentFeedSource = "community"; 
-let chatPollTimer = null;
+let chatPollTimer = null; 
 
 const BLOCKED_WORDS_JS = [
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
@@ -880,3 +880,13 @@ function toggleLanguage() {
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(getCurrentLang());
 });
+sw: {
+    brandSub: "AI Comedy & Style Network",
+    badge: "😂 MVURUGE RAFIKI • MATUKIO YA KITAA",
+    // ... maandishi mengine ya Kiswahili ...
+  },
+  en: {
+    brandSub: "AI Comedy & Style Network",
+    badge: "😂 ROAST A FRIEND • STREET COMEDY",
+    // ... maandishi mengine ya Kiingereza ...
+  }
