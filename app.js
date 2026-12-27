@@ -3,7 +3,7 @@ let authMode = "login";
 let currentCategory = "all";  
 let currentFeedSource = "community";     
 let chatPollTimer = null;    
-
+ 
 const BLOCKED_WORDS_JS = [ 
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
   "ngono", "uchi", "malaya", "kuma", "mboo", "mkundu", "tombana", "kusagana"
@@ -798,7 +798,14 @@ async function postRemixToFeed() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  updateUserHeader();
+  applyLanguage(getCurrentLang());
+  if (!getToken()) {
+    openModal("authModal");
+  } else {
+    const cpBox = document.getElementById("changePasswordBox");
+    if (cpBox) cpBox.style.display = "block";
+    updateUserHeader();
+  }
   loadStyles(currentCategory, currentFeedSource);
 });
 
