@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all"; 
-let currentFeedSource = "community";  
+let currentFeedSource = "community";   
 let chatPollTimer = null; 
 
 const BLOCKED_WORDS_JS = [ 
@@ -378,31 +378,39 @@ async function topUpWallet() {
     openModal("authModal");
     return;
   }
-  const coins = Number(document.getElementById("topupCoinsInput")?.value || 20);
+  const amountTzs = Number(document.getElementById("topupCoinsInput")?.value || 0);
   const phone = (document.getElementById("topupPhoneInput")?.value || "").trim();
   const msgEl = document.getElementById("walletMsg");
 
+  if (!amountTzs || amountTzs < 100) {
+    if (msgEl) msgEl.textContent = "Weka kiasi kuanzia 100 TZS.";
+    return;
+  }
+  if (!phone) {
+    if (msgEl) msgEl.textContent = "Weka namba ya simu (mf. 255712345678).";
+    return;
+  }
+
   try {
-    if (msgEl) msgEl.textContent = "Sending Snippe USSD prompt to your phone...";
+    if (msgEl) msgEl.textContent = "Inatuma ombi la malipo la Snippe kwenye simu yako...";
     const res = await fetch(`${API_BASE}/v1/wallet/topup/mobile-money`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`
       },
-      body: JSON.stringify({ coins, phone_number: phone })
+      body: JSON.stringify({ amount_tzs: amountTzs, coins: amountTzs, phone_number: phone })
     });
     const data = await res.json().catch(() => ({}));
     if (msgEl) {
       msgEl.textContent = res.ok
-        ? `USSD sent! Approve ${data.amount_tzs} TZS on your phone.`
-        : (data.detail || "Top-up failed.");
+        ? `USSD imetumwa! Thibitisha ${(data.amount_tzs ?? amountTzs).toLocaleString()} TZS kwenye simu yako.`
+        : (data.detail || "Imeshindwa kutuma ombi la malipo.");
     }
   } catch (e) {
-    if (msgEl) msgEl.textContent = "Network error.";
+    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
   }
 }
-
 async function withdrawRoyalties() {
   const token = getToken();
   if (!token) return;
