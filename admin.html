@@ -3,188 +3,383 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Kivuruge Admin — Matukio Rasmi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#07070A" />
+  <title>Kivuruge Admin Studio — Official Events & Moderation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #09090B;
-      color: #FAFAFA;
+    :root {
+      --bg: #07070A;
+      --surface: #121218;
+      --surface-2: #1A1A23;
+      --border: rgba(255, 255, 255, 0.09);
+      --red: #FF3B30;
+      --flame: #FF5A1F;
+      --gold: #F59E0B;
+      --text: #FAFAFA;
+      --muted: #A1A1AA;
+      --grad: linear-gradient(135deg, #FF3B30 0%, #FF6B2C 55%, #F59E0B 100%);
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 59, 48, 0.20), transparent 60%),
+        radial-gradient(circle at 90% 20%, rgba(245, 158, 11, 0.10), transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding: 16px 18px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--grad);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #FFF;
+      box-shadow: 0 8px 24px rgba(255, 59, 48, 0.35);
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+    .back-link:hover { color: #FFF; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: 2fr 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface-2);
+      color: #FFF;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus { border-color: var(--red); }
+
+    .btn-grad {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 15px;
+      background: var(--grad);
+      color: #FFF;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 59, 48, 0.35);
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #FCD34D;
+      min-height: 18px;
+    }
+
+    .mod-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .del-btn {
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .del-btn:hover { background: #EF4444; color: #FFF; }
   </style>
 </head>
-<body class="min-h-screen p-4 sm:p-8 flex items-start justify-center">
-  <div class="w-full max-w-xl bg-[#121216] border border-amber-500/30 rounded-3xl p-6 shadow-2xl">
-    <!-- Header -->
-    <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 grid place-items-center text-black font-extrabold text-lg">
-          K
-        </div>
+<body>
+  <div class="wrap">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="logo">K</div>
         <div>
-          <h1 class="text-lg font-extrabold text-white">Kivuruge Admin Studio</h1>
-          <p class="text-xs text-amber-400 font-semibold">Route ya Siri • Pakia Matukio Rasmi</p>
+          <h1 style="font-size:18px;font-weight:800;">Kivuruge Admin Studio</h1>
+          <div style="font-size:11.5px;color:#FCD34D;font-weight:700;">Secret Route • Official Events & Moderation</div>
         </div>
       </div>
-      <a href="/" class="text-xs text-zinc-400 hover:text-white border border-white/10 px-3 py-1.5 rounded-full">
-        ← Rudi Feed
-      </a>
-    </div>
+      <a class="back-link" href="/">← Back to Feed</a>
+    </header>
 
-    <!-- Admin Upload Form -->
-    <form id="adminUploadForm" class="space-y-4">
-      <div>
-        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Jina la Tukio Rasmi</label>
-        <input
-          id="adminTitle"
-          type="text"
-          required
-          placeholder="Mfano: Bosi wa Kariakoo"
-          class="w-full bg-[#1A1A22] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
-        />
-      </div>
+    <!-- Upload Official Event -->
+    <section class="card">
+      <div class="card-title">🎬 Pakia Tukio Rasmi la Kivuruge (Official Event)</div>
+      <div class="card-sub">Video inaweza kuwa hadi dakika 3 (180s) na sekunde 10 za kwanza hutumika kama hook. Watermark ya <strong>kivuruge.co.tz • Gophigo</strong> huwekwa kiotomatiki.</div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <label for="adminEventTitle">Official Event Name</label>
+      <input id="adminEventTitle" class="input" type="text" placeholder="Mfano: Bosi wa Kariakoo Akisikia Habari Mbaya" />
+
+      <div class="grid-2">
         <div>
-          <label class="block text-xs font-bold text-zinc-400 mb-1.5">Category</label>
-          <select
-            id="adminCategory"
-            class="w-full bg-[#1A1A22] border border-white/10 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
-          >
-            <option value="ubosi">😎 Ubosi & Majigambo</option>
-            <option value="shoo">💃 Shoo & Dance</option>
-            <option value="utani">😂 Utani & Vurugu</option>
-            <option value="mwendo">🚶 Mwendo & Muonekano</option>
+          <label for="adminEventCategory">Category</label>
+          <select id="adminEventCategory" class="input">
+            <option value="ubosi">😎 Bosi wa Kufikirika</option>
+            <option value="shoo">🕺 Mchezo wa Mwendo</option>
+            <option value="utani">⚔️ Lipiza Kisasi</option>
+            <option value="mwendo">😱 Vituko Visivyotarajiwa</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-zinc-400 mb-1.5">Bei (Coins)</label>
-          <input
-            id="adminPrice"
-            type="number"
-            min="1"
-            value="15"
-            required
-            class="w-full bg-[#1A1A22] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
-          />
+          <label for="adminEventPrice">Price (Coins)</label>
+          <input id="adminEventPrice" class="input" type="number" min="1" value="15" />
         </div>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Admin Password</label>
-        <input
-          id="adminPassword"
-          type="password"
-          required
-          placeholder="Weka Password ya Admin (kutoka Render)..."
-          class="w-full bg-[#1A1A22] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500"
-        />
+      <label for="adminPasswordInput">Admin Password</label>
+      <input id="adminPasswordInput" class="input" type="password" placeholder="Weka ADMIN_PASSWORD kutoka Render..." />
+
+      <label for="adminEventFile">Event / Song Video (MP4 / MOV, Max 3 minutes / 180s)</label>
+      <input id="adminEventFile" class="input" type="file" accept="video/*" />
+
+      <button id="adminUploadBtn" class="btn-grad" onclick="submitAdminOfficialEvent()">⚡ Upload an Official Event to Kivuruge</button>
+      <div id="adminUploadStatus" class="status"></div>
+    </section>
+
+    <!-- Moderation / Delete Videos -->
+    <section class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <div class="card-title">🛡️ Usimamizi & Kufuta Video Zisizofaa</div>
+          <div class="card-sub" style="margin-bottom:0;">Kagua video zilizopo na ufute maudhui yasiyofaa au ya ngono/porn.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="back-link" onclick="loadAdminFeed('community')">Ya Wanachama</button>
+          <button type="button" class="back-link" onclick="loadAdminFeed('official')">Official</button>
+        </div>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-zinc-400 mb-1.5">Video ya Tukio / Wimbo (MP4 / MOV, Max dakika 3 / 180s)</label>
-        <input
-          id="adminVideo"
-          type="file"
-          accept="video/*"
-          required
-          class="w-full bg-[#1A1A22] border border-dashed border-amber-500/50 rounded-xl px-4 py-3 text-xs text-zinc-300"
-        />
+      <div id="adminVideosList">
+        <div style="font-size:13px;color:#A1A1AA;">Inapakia orodha ya video...</div>
       </div>
-
-      <button
-        id="adminSubmitBtn"
-        type="submit"
-        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-black font-extrabold text-sm shadow-lg hover:opacity-95 transition"
-      >
-        🚀 Pakia Tukio Rasmi Kwenye Kivuruge
-      </button>
-    </form>
-
-    <div id="adminStatus" class="mt-4 text-center text-sm font-semibold text-amber-400 min-h-[20px]"></div>
-
-    <!-- Stats Box -->
-    <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
-      <span>Matukio yaliyopakiwa kipindi hiki: <strong id="uploadedCount" class="text-white">0</strong></span>
-      <span class="text-emerald-400 font-bold">● Snippe API Connected</span>
-    </div>
+    </section>
   </div>
 
   <script>
-    const API_BASE = "https://api.kivuruge.co.tz";
-    let sessionUploads = 0;
+    const ADMIN_API_BASE = "https://api.kivuruge.co.tz";
+    let adminFeedSource = "community";
 
-    document.getElementById("adminUploadForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = document.getElementById("adminTitle").value.trim();
-      const category = document.getElementById("adminCategory").value;
-      const coinPrice = document.getElementById("adminPrice").value;
-      const adminPassword = document.getElementById("adminPassword").value.trim();
-      const file = document.getElementById("adminVideo").files[0];
-      const statusEl = document.getElementById("adminStatus");
-      const btn = document.getElementById("adminSubmitBtn");
-
-      if (!adminPassword) {
-        statusEl.textContent = "❌ Weka Password ya Admin kwanza.";
-        return;
+    function getEnteredAdminPw() {
+      const val = (document.getElementById("adminPasswordInput")?.value || "").trim();
+      if (val) {
+        sessionStorage.setItem("kivuruge_admin_pw", val);
+        return val;
       }
-      if (!title || !file) {
-        statusEl.textContent = "❌ Jina na video vinahitajika.";
-        return;
-      }
+      return sessionStorage.getItem("kivuruge_admin_pw") || "";
+    }
 
-      // Hakiki urefu wa video (Max 180 seconds / dakika 3)
-      const isValidDuration = await new Promise((resolve) => {
-        const tempVideo = document.createElement("video");
-        tempVideo.preload = "metadata";
-        tempVideo.onloadedmetadata = () => {
-          URL.revokeObjectURL(tempVideo.src);
-          resolve(tempVideo.duration <= 180.5);
-        };
-        tempVideo.onerror = () => resolve(true);
-        tempVideo.src = URL.createObjectURL(file);
-      });
+    async function submitAdminOfficialEvent() {
+      const title = (document.getElementById("adminEventTitle")?.value || "").trim();
+      const category = (document.getElementById("adminEventCategory")?.value || "ubosi").trim();
+      const coinPrice = Number(document.getElementById("adminEventPrice")?.value || 15);
+      const adminPassword = getEnteredAdminPw();
+      const file = document.getElementById("adminEventFile")?.files?.[0];
+      const statusEl = document.getElementById("adminUploadStatus");
+      const btn = document.getElementById("adminUploadBtn");
 
-      if (!isValidDuration) {
-        statusEl.textContent = "❌ Video isizidi sekunde 180 (dakika 3) kwa ajili ya muziki au shindano la Video Queen.";
+      if (!title || !adminPassword || !file) {
+        statusEl.textContent = "Tafadhali weka jina la tukio, Admin Password, na uchague video.";
         return;
       }
 
       btn.disabled = true;
-      btn.style.opacity = "0.6";
-      statusEl.textContent = "⏳ Inapakia tukio rasmi kwenda Cloudflare R2...";
+      btn.style.opacity = "0.65";
+      statusEl.textContent = "⏳ Inapakia na kuchakata video na watermark... subiri.";
 
       try {
         const fd = new FormData();
         fd.append("title", title);
         fd.append("category", category);
-        fd.append("coin_price", coinPrice);
+        fd.append("coin_price", String(coinPrice));
         fd.append("admin_password", adminPassword);
         fd.append("file", file);
 
-        const res = await fetch(`${API_BASE}/v1/styles/admin-upload`, {
+        const res = await fetch(`${ADMIN_API_BASE}/v1/styles/admin-upload`, {
           method: "POST",
           body: fd
         });
-
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           throw new Error(data.detail || `Error ${res.status}`);
         }
 
-        sessionUploads += 1;
-        document.getElementById("uploadedCount").textContent = sessionUploads;
-        statusEl.textContent = `✅ "${title}" limeingia kwenye Matukio ya Kivuruge!`;
-        document.getElementById("adminTitle").value = "";
-        document.getElementById("adminVideo").value = "";
+        statusEl.textContent = `✅ Tukio "${data.title}" limepakiwa kikamilifu!`;
+        document.getElementById("adminEventTitle").value = "";
+        document.getElementById("adminEventFile").value = "";
+        loadAdminFeed(adminFeedSource);
       } catch (err) {
-        statusEl.textContent = `❌ Imeshindikana: ${err.message}`;
+        statusEl.textContent = `❌ ${err.message}`;
       } finally {
         btn.disabled = false;
         btn.style.opacity = "1";
       }
+    }
+
+    async function loadAdminFeed(source = adminFeedSource) {
+      adminFeedSource = source;
+      const box = document.getElementById("adminVideosList");
+      if (!box) return;
+
+      const officialParam = source === "official" ? "true" : "false";
+      try {
+        const res = await fetch(`${ADMIN_API_BASE}/v1/styles/feed?official=${officialParam}&limit=30`);
+        const data = await res.json().catch(() => ({}));
+        const items = Array.isArray(data) ? data : (data.items || []);
+
+        if (!items.length) {
+          box.innerHTML = `<div style="font-size:13px;color:#A1A1AA;">Hakuna video katika kundi hili kwa sasa.</div>`;
+          return;
+        }
+
+        box.innerHTML = items.map(item => {
+          const safeTitle = String(item.title || "Video").replace(/'/g, "\\'");
+          return `
+            <div class="mod-item">
+              <div>
+                <div style="font-size:14px;font-weight:800;">${item.title}</div>
+                <div style="font-size:12px;color:#A1A1AA;">@${item.creator_handle || "creator"} • ${item.category || "style"}</div>
+              </div>
+              <button type="button" class="del-btn" onclick="deleteAdminVideo('${item.id}', '${safeTitle}')">🗑️ Futa</button>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div style="font-size:13px;color:#FCA5A5;">Imeshindwa kupakia orodha ya video.</div>`;
+      }
+    }
+
+    async function deleteAdminVideo(styleId, title) {
+      const pw = getEnteredAdminPw();
+      if (!pw) {
+        alert("Weka Admin Password kwanza kwenye sehemu ya juu.");
+        return;
+      }
+      if (!confirm(`Una uhakika unataka kufuta "${title}"?`)) return;
+
+      try {
+        const fd = new FormData();
+        fd.append("admin_password", pw);
+
+        const res = await fetch(`${ADMIN_API_BASE}/v1/styles/${styleId}`, {
+          method: "DELETE",
+          headers: { "X-Admin-Password": pw },
+          body: fd
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          alert(data.detail || "Imeshindwa kufuta.");
+          return;
+        }
+        alert("Video imefutwa!");
+        loadAdminFeed(adminFeedSource);
+      } catch (e) {
+        alert("Hitilafu ya mtandao wakati wa kufuta.");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedPw = sessionStorage.getItem("kivuruge_admin_pw");
+      if (savedPw) {
+        const inp = document.getElementById("adminPasswordInput");
+        if (inp) inp.value = savedPw;
+      }
+      loadAdminFeed("community");
     });
   </script>
 </body>
