@@ -291,7 +291,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
 
           <div class="video-stage">
             <span class="video-cat-pill">${s.category || "style"}</span>
-            <span style="position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,0.6); color:#FFB703; font-size:11px; font-weight:800; padding:4px 9px; border-radius:8px; pointer-events:none; border:1px solid rgba(255,183,3,0.4);">kivuruge.co.tz</span>
+            <span style="position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,0.68); color:#FFB703; font-size:11px; font-weight:800; padding:4px 9px; border-radius:8px; pointer-events:none; border:1px solid rgba(255,183,3,0.45);">kivuruge.co.tz • Gophigo</span>
             ${videoUrl
               ? `<video src="${videoUrl}" controls loop muted playsinline preload="metadata"></video>`
               : `<div style="height:100%;display:grid;place-items:center;color:#71717A;">Preview Processing</div>`}
@@ -331,7 +331,7 @@ async function publishNewStyle() {
   const msgEl = document.getElementById("studioMsg");
 
   const title = (titleEl?.value || "").trim();
-  const category = (categoryEl?.value || "dance").toLowerCase();
+  const category = (categoryEl?.value || "utani").toLowerCase();
   const file = fileInput?.files?.[0];
 
   if (!title || !file) {
@@ -551,7 +551,7 @@ function openRemixModal(styleId, title, price = 15) {
   document.getElementById("remixResultBox").style.display = "none";
 
   const submitBtn = document.getElementById("remixSubmitBtn");
-  if (submitBtn) submitBtn.textContent = `Nivuruge (${price} Coins)`;
+  if (submitBtn) submitBtn.textContent = `⚡ Nivuruge (${price} Coins)`;
 
   const waBtn = document.getElementById("whatsapp-share-btn");
   if (waBtn) waBtn.style.display = "none";
@@ -620,7 +620,7 @@ function showWhatsAppShareButton(data) {
   if (!waBtn || !data?.remix_url) return;
   waBtn.style.display = "flex";
   waBtn.onclick = () => {
-    const msg = data.share_text || "Angalia hii 😂 nimekuvuruga! Lipiza kisasi hapa: https://kivuruge.co.tz";
+    const msg = data.share_text || "Angalia hii 😂 nimekuvuruga! (Gophigo • kivuruge.co.tz) Lipiza kisasi hapa: https://www.kivuruge.co.tz";
     const fullText = `${msg}\n\n${data.remix_url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(fullText)}`, "_blank");
   };
