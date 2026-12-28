@@ -1,17 +1,57 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
-let currentCategory = "all";  
-let currentFeedSource = "community";     
-let chatPollTimer = null;    
- 
-const BLOCKED_WORDS_JS = [ 
+let currentCategory = "all";
+let currentFeedSource = "community";
+let chatPollTimer = null;
+window.lastRemixUrl = "";
+
+const BLOCKED_WORDS_JS = [
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
   "ngono", "uchi", "malaya", "kuma", "mboo", "mkundu", "tombana", "kusagana"
 ];
 
 function containsBlockedContent(textVal) {
-  const lower = String(textVal || "").toLowerCase(); 
+  const lower = String(textVal || "").toLowerCase();
   return BLOCKED_WORDS_JS.some(w => lower.includes(w));
+}
+
+function formatApiError(detail, fallback = "Hitilafu imetokea. Jaribu tena.") {
+  if (!detail) return fallback;
+  if (typeof detail === "string") return detail;
+  if (typeof detail.message === "string") return detail.message;
+  if (Array.isArray(detail)) {
+    const msgs = detail
+      .map(item => (typeof item === "string" ? item : item?.msg))
+      .filter(Boolean);
+    return msgs.length ? msgs.join(" | ") : fallback;
+  }
+  if (typeof detail === "object") {
+    try {
+      return JSON.stringify(detail);
+    } catch (_) {
+      return fallback;
+    }
+  }
+  return String(detail);
+}
+
+function formatShortfallMessage(currentBalanceTzs, requiredTzs = 4000) {
+  const bal = Math.max(0, Number(currentBalanceTzs || 0));
+  const req = Math.max(1, Number(requiredTzs || 4000));
+  const missing = Math.max(0, req - bal);
+  return `Salio lako ni TZS ${bal.toLocaleString()}. Ili kufanikisha huduma yako (TZS ${req.toLocaleString()}), ongeza kiasi cha TZS ${missing.toLocaleString()}.`;
+}
+
+function getToken() {
+  return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
+}
+
+function requireAuthOrOpenModal() {
+  if (!getToken()) {
+    openModal("authModal");
+    return false;
+  }
+  return true;
 }
 
 function getAdminPassword() {
@@ -52,7 +92,8 @@ async function adminDeleteStyle(styleId, title) {
       body: fd
     });
     const data = await res.json().catch(() => ({}));
-    if (msgEl) msgEl.textContent = formatApiError(data.detail, "Imeshindwa kufungua akaunti.");
+    if (!res.ok) {
+      alert(formatApiError(data.detail, "Imeshindwa kufuta video."));
       return;
     }
     alert("Video imefutwa kikamilifu.");
@@ -60,10 +101,6 @@ async function adminDeleteStyle(styleId, title) {
   } catch (e) {
     alert("Hitilafu ya mtandao wakati wa kufuta.");
   }
-}
-
-function getToken() {
-  return localStorage.getItem("kivuruge_token") || localStorage.getItem("token");
 }
 
 function openModal(id) {
@@ -77,30 +114,52 @@ function closeModal(id) {
 }
 
 function openStudioModal() {
-  if (!getToken()) {
-    openModal("authModal");
-    return;
-  }
+  if (!requireAuthOrOpenModal()) return;
   openModal("studioModal");
 }
 
 function openWalletModal() {
-  if (!getToken()) {
-    openModal("authModal");
-    return;
-  }
+  if (!requireAuthOrOpenModal()) return;
   updateUserHeader();
   openModal("walletModal");
 }
 
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  if (btn) btn.textContent = show ? "🙈" : "👁️";
+}
+
+function toggleForgotPasswordPanel() {
+  const panel = document.getElementById("forgotPasswordPanel");
+  const msgEl = document.getElementById("authMsg");
+  if (!panel) return;
+  const isHidden = panel.style.display === "none" || !panel.style.display;
+  panel.style.display = isHidden ? "block" : "none";
+  if (isHidden) {
+    const loginId = (document.getElementById("authLoginId")?.value || "").trim();
+    const resetIdEl = document.getElementById("resetIdInput");
+    if (resetIdEl && loginId && !resetIdEl.value) {
+      resetIdEl.value = loginId;
+    }
+    if (msgEl) msgEl.textContent = "";
+  }
+}
+
 function switchAuthMode(mode) {
   authMode = mode;
+  const loginFields = document.getElementById("loginFields");
   const regFields = document.getElementById("registerFields");
   const tabLogin = document.getElementById("tabLogin");
   const tabRegister = document.getElementById("tabRegister");
+  const msgEl = document.getElementById("authMsg");
+  if (loginFields) loginFields.style.display = mode === "login" ? "block" : "none";
   if (regFields) regFields.style.display = mode === "register" ? "block" : "none";
   if (tabLogin) tabLogin.classList.toggle("active", mode === "login");
   if (tabRegister) tabRegister.classList.toggle("active", mode === "register");
+  if (msgEl) msgEl.textContent = "";
 }
 
 function switchWalletTab(tab) {
@@ -114,9 +173,9 @@ function switchWalletTab(tab) {
   if (tabWithdraw) tabWithdraw.classList.toggle("active", tab === "withdraw");
 }
 
-function pickCoinPack(coins, btn) {
+function pickCoinPack(amountTzs, btn) {
   const input = document.getElementById("topupCoinsInput");
-  if (input) input.value = coins;
+  if (input) input.value = amountTzs;
   document.querySelectorAll(".coin-pack").forEach(el => el.classList.remove("selected"));
   if (btn) btn.classList.add("selected");
 }
@@ -135,38 +194,107 @@ function switchFeedSource(source, btn) {
 }
 
 async function submitAuth() {
-  const phone = (document.getElementById("authPhone")?.value || "").trim();
-  const password = (document.getElementById("authPassword")?.value || "").trim();
-  const handle = (document.getElementById("authHandle")?.value || "").trim();
-  const fullName = (document.getElementById("authFullName")?.value || "").trim();
   const msgEl = document.getElementById("authMsg");
 
-  if (!phone) {
-    if (msgEl) msgEl.textContent = "Namba ya simu ni lazima (mf. 255712345678).";
+  if (authMode === "login") {
+    const loginId = (document.getElementById("authLoginId")?.value || "").trim();
+    const password = (document.getElementById("authLoginPassword")?.value || "").trim();
+
+    if (!loginId) {
+      if (msgEl) msgEl.textContent = "Weka Phone Number au Account Number (mf. KVR-0001).";
+      return;
+    }
+    if (!password) {
+      if (msgEl) msgEl.textContent = "Weka password yako.";
+      return;
+    }
+
+    try {
+      if (msgEl) msgEl.textContent = "Inaingia...";
+      const res = await fetch(`${API_BASE}/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone_number: loginId,
+          identifier: loginId,
+          account_number: loginId,
+          password
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (msgEl) msgEl.textContent = formatApiError(data.detail, "Imeshindwa kuingia. Hakiki namba/akaunti na password.");
+        return;
+      }
+
+      const token = data.access_token || data.token;
+      if (token) localStorage.setItem("kivuruge_token", token);
+
+      const displayName = data.full_name || data.user?.full_name || data.handle || data.user?.handle || "";
+      if (displayName) localStorage.setItem("kivuruge_user_name", displayName);
+
+      const kvrNum = data.registration_number || data.user?.registration_number || "";
+      if (kvrNum) {
+        localStorage.setItem("kivuruge_reg_no", kvrNum);
+        const badge = document.getElementById("kvrRegBadge");
+        const numEl = document.getElementById("kvrRegNumber");
+        if (badge && numEl) {
+          numEl.textContent = kvrNum;
+          badge.style.display = "block";
+        }
+      }
+
+      if (msgEl) msgEl.textContent = "Karibu tena Kivuruge!";
+      setTimeout(() => {
+        closeModal("authModal");
+        updateUserHeader();
+        loadStyles(currentCategory, currentFeedSource);
+      }, 600);
+    } catch (e) {
+      if (msgEl) msgEl.textContent = "Hitilafu ya mtandao. Jaribu tena.";
+    }
     return;
   }
 
-  const endpoint = authMode === "register" ? "/v1/auth/register" : "/v1/auth/login";
-  const body = authMode === "register"
-    ? { phone_number: phone, password, handle, full_name: fullName } 
-    : { phone_number: phone, password };
+  const fullName = (document.getElementById("authFullName")?.value || "").trim();
+  const phone = (document.getElementById("authPhone")?.value || "").trim();
+  const password = (document.getElementById("authPassword")?.value || "").trim();
+
+  if (!fullName) {
+    if (msgEl) msgEl.textContent = "Weka Full Name yako.";
+    return;
+  }
+  if (!phone) {
+    if (msgEl) msgEl.textContent = "Weka Phone Number yako (mf. 255712345678).";
+    return;
+  }
+  if (!password || password.length < 4) {
+    if (msgEl) msgEl.textContent = "Tengeneza password yenye angalau herufi 4.";
+    return;
+  }
 
   try {
-    if (msgEl) msgEl.textContent = "Connecting...";
-    const res = await fetch(`${API_BASE}${endpoint}`, {
+    if (msgEl) msgEl.textContent = "Inafungua akaunti...";
+    const res = await fetch(`${API_BASE}/v1/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
+      body: JSON.stringify({
+        full_name: fullName,
+        phone_number: phone,
+        password
+      })
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      if (msgEl) msgEl.textContent = data.detail || "Authentication failed";
+      if (msgEl) msgEl.textContent = formatApiError(data.detail, "Imeshindwa kufungua akaunti.");
       return;
     }
+
     const token = data.access_token || data.token;
     if (token) localStorage.setItem("kivuruge_token", token);
+    localStorage.setItem("kivuruge_user_name", data.full_name || fullName);
 
-    const kvrNum = data.registration_number || data.user?.registration_number;
+    const kvrNum = data.registration_number || data.user?.registration_number || "";
     if (kvrNum) {
       localStorage.setItem("kivuruge_reg_no", kvrNum);
       const badge = document.getElementById("kvrRegBadge");
@@ -177,14 +305,55 @@ async function submitAuth() {
       }
     }
 
-    if (msgEl) msgEl.textContent = kvrNum ? `Karibu! Namba yako ni ${kvrNum}` : "";
+    if (msgEl) msgEl.textContent = kvrNum ? `Akaunti imefunguliwa! Namba yako: ${kvrNum}` : "Akaunti imefunguliwa!";
     setTimeout(() => {
       closeModal("authModal");
       updateUserHeader();
       loadStyles(currentCategory, currentFeedSource);
-    }, kvrNum ? 1000 : 100);
+    }, 900);
   } catch (e) {
-    if (msgEl) msgEl.textContent = "Network error. Try again.";
+    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao. Jaribu tena.";
+  }
+}
+
+async function submitResetPassword() {
+  const identifier = (document.getElementById("resetIdInput")?.value || "").trim();
+  const newPassword = (document.getElementById("resetNewPasswordInput")?.value || "").trim();
+  const msgEl = document.getElementById("authMsg");
+
+  if (!identifier) {
+    if (msgEl) msgEl.textContent = "Weka Phone Number au Account Number yako.";
+    return;
+  }
+  if (!newPassword || newPassword.length < 4) {
+    if (msgEl) msgEl.textContent = "Andika password mpya yenye angalau herufi 4.";
+    return;
+  }
+
+  try {
+    if (msgEl) msgEl.textContent = "Inabadili nywila...";
+    const res = await fetch(`${API_BASE}/v1/auth/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        identifier,
+        phone_number: identifier,
+        account_number: identifier,
+        new_password: newPassword
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (msgEl) msgEl.textContent = formatApiError(data.detail, "Imeshindwa kubadili nywila.");
+      return;
+    }
+
+    document.getElementById("resetNewPasswordInput").value = "";
+    const loginIdEl = document.getElementById("authLoginId");
+    if (loginIdEl && !loginIdEl.value) loginIdEl.value = identifier;
+    if (msgEl) msgEl.textContent = "✅ Nywila imebadilishwa! Sasa unaweza kuingia.";
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
   }
 }
 
@@ -218,25 +387,26 @@ async function updateUserHeader() {
       localStorage.getItem("kivuruge_user_name") ||
       "";
 
-    if (displayName) {
-      localStorage.setItem("kivuruge_user_name", displayName);
-    }
+    if (displayName) localStorage.setItem("kivuruge_user_name", displayName);
 
     const savedKvr = data.registration_number || localStorage.getItem("kivuruge_reg_no") || "";
+    if (savedKvr) localStorage.setItem("kivuruge_reg_no", savedKvr);
+
     const joinBtn = document.getElementById("joinBtn");
     if (joinBtn) {
       if (displayName && savedKvr) {
-        joinBtn.textContent = `${displayName} (${savedKvr})`;
+        joinBtn.textContent = `${displayName} • ${savedKvr}`;
       } else if (displayName) {
         joinBtn.textContent = displayName;
       } else if (savedKvr) {
         joinBtn.textContent = savedKvr;
       } else {
-        joinBtn.textContent = "VIP Member";
+        joinBtn.textContent = "Account";
       }
     }
   } catch (e) {}
 }
+
 async function loadStyles(category = currentCategory, source = currentFeedSource) {
   currentCategory = category;
   currentFeedSource = source;
@@ -267,7 +437,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
         <div class="hero-card" style="text-align:center;padding:28px 18px;">
           <div style="font-size:32px;margin-bottom:8px;">🎬</div>
           <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">Be the First Creator in This Category</h3>
-          <p style="font-size:13px;color:#A1A1AA;margin-bottom:14px;">Publish your signature move now and earn 15 Coins every time someone remixes it.</p>
+          <p style="font-size:13px;color:#A1A1AA;margin-bottom:14px;">Publish your signature move now and earn royalties every time someone remixes it.</p>
           <button class="btn-primary" onclick="openStudioModal()">+ Upload First Style</button>
         </div>`;
       return;
@@ -279,7 +449,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
       const handle = s.creator_handle || "creator";
       const initials = handle.slice(0, 2).toUpperCase();
       const copies = s.copy_count || 0;
-      const price = s.coin_price || 15;
+      const price = Number(s.price_tzs || s.coin_price || 4000);
       const safeTitle = String(s.title || "Kivuruge Style").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       const videoUrl = s.preview_video_url || s.remix_url || "";
       return `
@@ -296,7 +466,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
                   </span>
                   <button type="button" id="shabiki-yes-${s.id}" onclick="setShabiki('${s.id}', true)"
                     style="padding:2px 7px;border-radius:8px;border:1px solid #22C55E;background:rgba(34,197,94,0.12);color:#4ADE80;font-size:11px;font-weight:800;cursor:pointer;"
-                    title="Kuwa Shabiki (1 TZS)">
+                    title="Kuwa Shabiki">
                     ✅
                   </button>
                   <button type="button" id="shabiki-no-${s.id}" onclick="setShabiki('${s.id}', false)"
@@ -307,7 +477,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
                 </div>
               </div>
             </div>
-            <div class="price-tag">🪙 ${price} Coins</div>
+            <div class="price-tag">${price.toLocaleString()} TZS</div>
           </div>
 
           <div class="video-stage">
@@ -319,7 +489,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
           </div>
 
           <div class="style-card-footer">
-            <div class="royalty-stat">🔥 <strong>${copies}</strong> Remixes • <strong>${(copies * price).toLocaleString()}</strong> Coins Earned</div>
+            <div class="royalty-stat">🔥 <strong>${copies}</strong> Remixes</div>
             <div style="display:flex;align-items:center;gap:6px;">
               ${isAdminActive ? `
                 <button type="button" onclick="adminDeleteStyle('${s.id}', '${safeTitle}')"
@@ -334,17 +504,15 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
         </article>
       `;
     }).join("");
+    applyLanguage(getCurrentLang());
   } catch (e) {
     feed.innerHTML = `<div class="hero-card" style="text-align:center;">Connecting to Kivuruge edge...</div>`;
   }
 }
 
 async function publishNewStyle() {
+  if (!requireAuthOrOpenModal()) return;
   const token = getToken();
-  if (!token) {
-    openModal("authModal");
-    return;
-  }
 
   const titleEl = document.getElementById("styleTitleInput");
   const categoryEl = document.getElementById("styleCategoryInput");
@@ -386,7 +554,7 @@ async function publishNewStyle() {
       loadStyles(currentCategory, "official");
     } else {
       const err = await res.json().catch(() => ({}));
-      if (msgEl) msgEl.textContent = `Upload failed (${res.status}): ${err.detail || "Server error"}`;
+      if (msgEl) msgEl.textContent = `Upload failed (${res.status}): ${formatApiError(err.detail, "Server error")}`;
     }
   } catch (e) {
     if (msgEl) msgEl.textContent = "Upload error: " + (e.message || "Network error");
@@ -394,11 +562,8 @@ async function publishNewStyle() {
 }
 
 async function topUpWallet() {
+  if (!requireAuthOrOpenModal()) return;
   const token = getToken();
-  if (!token) {
-    openModal("authModal");
-    return;
-  }
   const amountTzs = Number(document.getElementById("topupCoinsInput")?.value || 0);
   const phone = (document.getElementById("topupPhoneInput")?.value || "").trim();
   const msgEl = document.getElementById("walletMsg");
@@ -420,28 +585,23 @@ async function topUpWallet() {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`
       },
-      body: JSON.stringify({ amount_tzs: amountTzs, coins: amountTzs, phone_number: phone })
+      body: JSON.stringify({ amount_tzs: amountTzs, phone_number: phone })
     });
     const data = await res.json().catch(() => ({}));
     if (msgEl) {
       msgEl.textContent = res.ok
         ? `USSD imetumwa! Thibitisha ${(data.amount_tzs ?? amountTzs).toLocaleString()} TZS kwenye simu yako.`
-        : (data.detail || "Imeshindwa kutuma ombi la malipo.");
+        : formatApiError(data.detail, "Imeshindwa kutuma ombi la malipo.");
     }
   } catch (e) {
     if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
   }
 }
-function formatShortfallMessage(currentBalanceTzs, requiredTzs = 4000) {
-  const bal = Math.max(0, Number(currentBalanceTzs || 0));
-  const req = Math.max(1, Number(requiredTzs || 4000));
-  const missing = Math.max(0, req - bal);
-  return `Salio lako ni TZS ${bal.toLocaleString()}. Ili kufanikisha huduma yako (TZS ${req.toLocaleString()}), ongeza kiasi cha TZS ${missing.toLocaleString()}.`;
-}
+
 async function withdrawRoyalties() {
+  if (!requireAuthOrOpenModal()) return;
   const token = getToken();
-  if (!token) return;
-  const coins = Number(document.getElementById("withdrawCoinsInput")?.value || 400);
+  const amountTzs = Number(document.getElementById("withdrawCoinsInput")?.value || 10000);
   const phone = (document.getElementById("withdrawPhoneInput")?.value || "").trim();
   const recipient_name = (document.getElementById("withdrawNameInput")?.value || "").trim();
   const msgEl = document.getElementById("walletMsg");
@@ -454,13 +614,13 @@ async function withdrawRoyalties() {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`
       },
-      body: JSON.stringify({ coins, phone_number: phone, recipient_name })
+      body: JSON.stringify({ amount_tzs: amountTzs, phone_number: phone, recipient_name })
     });
     const data = await res.json().catch(() => ({}));
     if (msgEl) {
       msgEl.textContent = res.ok
-        ? `Payout processing (${data.amount_tzs} TZS)!`
-        : (data.detail || "Withdrawal failed.");
+        ? `Payout processing (${Number(data.amount_tzs ?? amountTzs).toLocaleString()} TZS)!`
+        : formatApiError(data.detail, "Withdrawal failed.");
     }
     updateUserHeader();
   } catch (e) {
@@ -520,6 +680,7 @@ async function loadChatMessages() {
 }
 
 async function sendChatMessage() {
+  if (!requireAuthOrOpenModal()) return;
   const input = document.getElementById("chatInput");
   const words = countWords(input.value);
   if (words === 0 || words > 30) return;
@@ -530,12 +691,6 @@ async function sendChatMessage() {
   }
 
   const token = getToken();
-  if (!token) {
-    closeChatDrawer();
-    openModal("authModal");
-    return;
-  }
-
   const bodyText = input.value.trim();
   input.value = "";
   updateChatWordCount();
@@ -553,11 +708,12 @@ async function sendChatMessage() {
     await loadChatMessages();
   } else {
     const err = await res.json().catch(() => ({}));
-    console.warn(err.detail || "Could not send message.");
+    console.warn(formatApiError(err.detail, "Could not send message."));
   }
 }
 
 function openChatDrawer() {
+  if (!requireAuthOrOpenModal()) return;
   document.getElementById("chatDrawer").style.display = "flex";
   updateChatWordCount();
   loadChatMessages();
@@ -574,19 +730,22 @@ let activeRemixSpeed = "normal";
 let activeRemixVibe = "original";
 let activeRoastPreset = "";
 
-function openRemixModal(styleId, title, price = 15) {
+function openRemixModal(styleId, title, price = 4000) {
+  if (!requireAuthOrOpenModal()) return;
+  const priceTzs = Number(price || 4000);
   activeRemixStyleId = styleId;
   activeRemixSpeed = "normal";
   activeRemixVibe = "original";
   activeRoastPreset = "";
 
   document.getElementById("remixStyleTitle").textContent = title || "Kivuruge Style";
-  document.getElementById("remixPrice").textContent = price;
+  const priceEl = document.getElementById("remixPrice");
+  if (priceEl) priceEl.textContent = priceTzs.toLocaleString();
   document.getElementById("remixStatus").textContent = "";
   document.getElementById("remixResultBox").style.display = "none";
 
   const submitBtn = document.getElementById("remixSubmitBtn");
-  if (submitBtn) submitBtn.textContent = `⚡ Nivuruge (${price} Coins)`;
+  if (submitBtn) submitBtn.textContent = `⚡ Nivuruge (${priceTzs.toLocaleString()} TZS)`;
 
   const waBtn = document.getElementById("whatsapp-share-btn");
   if (waBtn) waBtn.style.display = "none";
@@ -663,14 +822,10 @@ function showWhatsAppShareButton(data) {
 
 async function submitFxRemix() {
   if (!activeRemixStyleId) return;
+  if (!requireAuthOrOpenModal()) return;
   const token = getToken();
   const statusEl = document.getElementById("remixStatus");
   const btn = document.getElementById("remixSubmitBtn");
-
-  if (!token) {
-    statusEl.textContent = "Ingia kwanza (Login) ili uvuruge hii style.";
-    return;
-  }
 
   const capText = (document.getElementById("remixCaptionInput")?.value || "").trim();
   const friendName = (document.getElementById("friend-name-input")?.value || "").trim();
@@ -709,15 +864,16 @@ async function submitFxRemix() {
       body: fd,
     });
 
-    const data = await resp.json();
+    const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
-      if (typeof data.current_balance_tzs === "number") {
-        throw new Error(formatShortfallMessage(data.current_balance_tzs, data.required_tzs || 4000));
+      const detailObj = (data && typeof data.detail === "object") ? data.detail : data;
+      if (detailObj && typeof detailObj.current_balance_tzs === "number") {
+        throw new Error(formatShortfallMessage(detailObj.current_balance_tzs, detailObj.required_tzs || 4000));
       }
-      throw new Error(data.detail || `Error ${resp.status}`);
+      throw new Error(formatApiError(data.detail, `Error ${resp.status}`));
     }
 
-    const paidTzs = Number(data.amount_tzs ?? data.coins_spent ?? 4000);
+    const paidTzs = Number(data.amount_tzs ?? 4000);
     statusEl.textContent = `✅ Imekamilika (AI: ${data.ai_status})! Umelipa TZS ${paidTzs.toLocaleString()}.`;
     window.lastRemixUrl = data.remix_url;
     document.getElementById("remixPreviewVideo").src = data.remix_url;
@@ -732,9 +888,9 @@ async function submitFxRemix() {
     btn.style.opacity = "1";
   }
 }
-window.lastRemixUrl = "";
 
 async function postRemixToFeed() {
+  if (!requireAuthOrOpenModal()) return;
   const token = getToken();
   const statusEl = document.getElementById("remixStatus");
   const postBtn = document.getElementById("postRemixBtn");
@@ -742,10 +898,6 @@ async function postRemixToFeed() {
   const videoUrl = window.lastRemixUrl || (videoEl ? videoEl.src : "");
   const caption = (document.getElementById("remixCaptionInput")?.value || "").trim();
 
-  if (!token) {
-    if (statusEl) statusEl.textContent = "Ingia kwanza (Login) ili u-post.";
-    return;
-  }
   if (!videoUrl) {
     if (statusEl) statusEl.textContent = "Hakuna video ya ku-post. Tengeneza remix kwanza.";
     return;
@@ -774,9 +926,9 @@ async function postRemixToFeed() {
       headers: { Authorization: `Bearer ${token}` },
       body: fd,
     });
-    const data = await resp.json();
+    const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
-      throw new Error(data.detail || `Error ${resp.status}`);
+      throw new Error(formatApiError(data.detail, `Error ${resp.status}`));
     }
 
     if (statusEl) statusEl.textContent = "✅ Imeingia kwenye Feed! Inafungua...";
@@ -796,24 +948,9 @@ async function postRemixToFeed() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  applyLanguage(getCurrentLang());
-  if (!getToken()) {
-    openModal("authModal");
-  } else {
-    const cpBox = document.getElementById("changePasswordBox");
-    if (cpBox) cpBox.style.display = "block";
-    updateUserHeader();
-  }
-  loadStyles(currentCategory, currentFeedSource);
-});
-
 async function setShabiki(styleId, isShabiki) {
+  if (!requireAuthOrOpenModal()) return;
   const token = getToken();
-  if (!token) {
-    openModal("authModal");
-    return;
-  }
 
   const countEl = document.getElementById(`shabiki-count-${styleId}`);
   const yesBtn = document.getElementById(`shabiki-yes-${styleId}`);
@@ -830,7 +967,7 @@ async function setShabiki(styleId, isShabiki) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      console.warn(data.detail || "Shabiki update failed");
+      console.warn(formatApiError(data.detail, "Shabiki update failed"));
       return;
     }
 
@@ -883,6 +1020,7 @@ const UI_TEXT = {
 function getCurrentLang() {
   return localStorage.getItem("kivuruge_lang") || "sw";
 }
+
 function applyLanguage(lang = getCurrentLang()) {
   const chosen = UI_TEXT[lang] ? lang : "sw";
   localStorage.setItem("kivuruge_lang", chosen);
@@ -931,271 +1069,10 @@ function toggleLanguage() {
 
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(getCurrentLang());
-});
-function togglePasswordVisibility(inputId, btn) {
-  const input = document.getElementById(inputId);
-  if (!input) return;
-  const show = input.type === "password";
-  input.type = show ? "text" : "password";
-  if (btn) btn.textContent = show ? "🙈" : "👁️";
-}
-
-function toggleForgotPasswordPanel() {
-  const panel = document.getElementById("forgotPasswordPanel");
-  const msgEl = document.getElementById("authMsg");
-  if (!panel) return;
-  const isHidden = panel.style.display === "none" || !panel.style.display;
-  panel.style.display = isHidden ? "block" : "none";
-  if (isHidden) {
-    const loginId = (document.getElementById("authLoginId")?.value || "").trim();
-    const resetIdEl = document.getElementById("resetIdInput");
-    if (resetIdEl && loginId && !resetIdEl.value) {
-      resetIdEl.value = loginId;
-    }
-    if (msgEl) msgEl.textContent = "";
-  }
-}
-
-function switchAuthMode(mode) {
-  authMode = mode;
-  const loginFields = document.getElementById("loginFields");
-  const regFields = document.getElementById("registerFields");
-  const tabLogin = document.getElementById("tabLogin");
-  const tabRegister = document.getElementById("tabRegister");
-  const msgEl = document.getElementById("authMsg");
-  if (loginFields) loginFields.style.display = mode === "login" ? "block" : "none";
-  if (regFields) regFields.style.display = mode === "register" ? "block" : "none";
-  if (tabLogin) tabLogin.classList.toggle("active", mode === "login");
-  if (tabRegister) tabRegister.classList.toggle("active", mode === "register");
-  if (msgEl) msgEl.textContent = "";
-}
-
-async function submitAuth() {
-  const msgEl = document.getElementById("authMsg");
-
-  if (authMode === "login") {
-    const loginId = (document.getElementById("authLoginId")?.value || "").trim();
-    const password = (document.getElementById("authLoginPassword")?.value || "").trim();
-
-    if (!loginId) {
-      if (msgEl) msgEl.textContent = "Weka Phone Number au Account Number (mf. KVR-0001).";
-      return;
-    }
-    if (!password) {
-      if (msgEl) msgEl.textContent = "Weka password yako.";
-      return;
-    }
-
-    try {
-      if (msgEl) msgEl.textContent = "Inaingia...";
-      const res = await fetch(`${API_BASE}/v1/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone_number: loginId,
-          identifier: loginId,
-          account_number: loginId,
-          password
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (msgEl) msgEl.textContent = data.detail || "Imeshindwa kuingia. Hakiki namba/akaunti na password.";
-        return;
-      }
-
-      const token = data.access_token || data.token;
-      if (token) localStorage.setItem("kivuruge_token", token);
-
-      const displayName = data.full_name || data.user?.full_name || data.handle || data.user?.handle || "";
-      if (displayName) localStorage.setItem("kivuruge_user_name", displayName);
-
-      const kvrNum = data.registration_number || data.user?.registration_number || "";
-      if (kvrNum) {
-        localStorage.setItem("kivuruge_reg_no", kvrNum);
-        const badge = document.getElementById("kvrRegBadge");
-        const numEl = document.getElementById("kvrRegNumber");
-        if (badge && numEl) {
-          numEl.textContent = kvrNum;
-          badge.style.display = "block";
-        }
-      }
-
-      if (msgEl) msgEl.textContent = "Karibu tena Kivuruge!";
-      setTimeout(() => {
-        closeModal("authModal");
-        updateUserHeader();
-        loadStyles(currentCategory, currentFeedSource);
-      }, 600);
-    } catch (e) {
-      if (msgEl) msgEl.textContent = "Hitilafu ya mtandao. Jaribu tena.";
-    }
-    return;
-  }
-
-  // Create Account: Full Name, Phone Number, Create Password pekee
-  const fullName = (document.getElementById("authFullName")?.value || "").trim();
-  const phone = (document.getElementById("authPhone")?.value || "").trim();
-  const password = (document.getElementById("authPassword")?.value || "").trim();
-
-  if (!fullName) {
-    if (msgEl) msgEl.textContent = "Weka Full Name yako.";
-    return;
-  }
-  if (!phone) {
-    if (msgEl) msgEl.textContent = "Weka Phone Number yako (mf. 255712345678).";
-    return;
-  }
-  if (!password || password.length < 4) {
-    if (msgEl) msgEl.textContent = "Tengeneza password yenye angalau herufi 4.";
-    return;
-  }
-
-  try {
-    if (msgEl) msgEl.textContent = "Inafungua akaunti...";
-    const res = await fetch(`${API_BASE}/v1/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        full_name: fullName,
-        phone_number: phone,
-        password
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      if (msgEl) msgEl.textContent = data.detail || "Imeshindwa kufungua akaunti.";
-      return;
-    }
-
-    const token = data.access_token || data.token;
-    if (token) localStorage.setItem("kivuruge_token", token);
-    localStorage.setItem("kivuruge_user_name", data.full_name || fullName);
-
-    const kvrNum = data.registration_number || data.user?.registration_number || "";
-    if (kvrNum) {
-      localStorage.setItem("kivuruge_reg_no", kvrNum);
-      const badge = document.getElementById("kvrRegBadge");
-      const numEl = document.getElementById("kvrRegNumber");
-      if (badge && numEl) {
-        numEl.textContent = kvrNum;
-        badge.style.display = "block";
-      }
-    }
-
-    if (msgEl) msgEl.textContent = kvrNum ? `Akaunti imefunguliwa! Namba yako: ${kvrNum}` : "Akaunti imefunguliwa!";
-    setTimeout(() => {
-      closeModal("authModal");
-      updateUserHeader();
-      loadStyles(currentCategory, currentFeedSource);
-    }, 900);
-  } catch (e) {
-    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao. Jaribu tena.";
-  }
-}
-
-async function submitResetPassword() {
-  const identifier = (document.getElementById("resetIdInput")?.value || "").trim();
-  const newPassword = (document.getElementById("resetNewPasswordInput")?.value || "").trim();
-  const msgEl = document.getElementById("authMsg");
-
-  if (!identifier) {
-    if (msgEl) msgEl.textContent = "Weka Phone Number au Account Number yako.";
-    return;
-  }
-  if (!newPassword || newPassword.length < 4) {
-    if (msgEl) msgEl.textContent = "Andika password mpya yenye angalau herufi 4.";
-    return;
-  }
-
-  try {
-    if (msgEl) msgEl.textContent = "Inabadili nywila...";
-    const res = await fetch(`${API_BASE}/v1/auth/reset-password`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        identifier,
-        phone_number: identifier,
-        account_number: identifier,
-        new_password: newPassword
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      if (msgEl) msgEl.textContent = data.detail || "Imeshindwa kubadili nywila.";
-      return;
-    }
-
-    document.getElementById("resetNewPasswordInput").value = "";
-    const loginIdEl = document.getElementById("authLoginId");
-    if (loginIdEl && !loginIdEl.value) loginIdEl.value = identifier;
-    if (msgEl) msgEl.textContent = "✅ Nywila imebadilishwa! Sasa unaweza kuingia.";
-  } catch (e) {
-    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
-  }
-}
-
-function requireAuthOrOpenModal() {
   if (!getToken()) {
     openModal("authModal");
-    return false;
+  } else {
+    updateUserHeader();
   }
-  return true;
-}
-
-async function submitChangePassword() {
-  if (!requireAuthOrOpenModal()) return;
-  const token = getToken();
-  const currentPassword = (document.getElementById("currentPasswordInput")?.value || "").trim();
-  const newPassword = (document.getElementById("newPasswordInput")?.value || "").trim();
-  const msgEl = document.getElementById("authMsg");
-
-  if (!currentPassword || !newPassword) {
-    if (msgEl) msgEl.textContent = "Weka password ya sasa na password mpya.";
-    return;
-  }
-
-  try {
-    if (msgEl) msgEl.textContent = "Inabadilisha password...";
-    const res = await fetch(`${API_BASE}/v1/auth/change-password`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        current_password: currentPassword,
-        new_password: newPassword
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      if (msgEl) msgEl.textContent = data.detail || "Imeshindwa kubadilisha password.";
-      return;
-    }
-    document.getElementById("currentPasswordInput").value = "";
-    document.getElementById("newPasswordInput").value = "";
-    if (msgEl) msgEl.textContent = "✅ Password imebadilishwa kikamilifu!";
-  } catch (e) {
-    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
-  }
-}
-function formatApiError(detail, fallback = "Hitilafu imetokea. Jaribu tena.") {
-  if (!detail) return fallback;
-  if (typeof detail === "string") return detail;
-  if (typeof detail.message === "string") return detail.message;
-  if (Array.isArray(detail)) {
-    const msgs = detail
-      .map(item => (typeof item === "string" ? item : item?.msg))
-      .filter(Boolean);
-    return msgs.length ? msgs.join(" | ") : fallback;
-  }
-  if (typeof detail === "object") {
-    try {
-      return JSON.stringify(detail);
-    } catch (_) {
-      return fallback;
-    }
-  }
-  return String(detail);
-}
+  loadStyles(currentCategory, currentFeedSource);
+});
