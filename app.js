@@ -1076,3 +1076,55 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   loadStyles(currentCategory, currentFeedSource);
 });
+function getSharePayload(styleId, title, category) {
+  const shareUrl = `${window.location.origin}/?style=${encodeURIComponent(styleId)}`;
+  const cleanTitle = title || "Trending Video";
+  const cleanCat = category ? ` (#${String(category).replace(/\s+/g, "")})` : "";
+  const text = `🔥 Angalia hii kwenye Kivuruge: "${cleanTitle}"${cleanCat} — Gophigo • kivuruge.co.tz`;
+  return { shareUrl, text, fullText: `${text}\n${shareUrl}` };
+}
+
+function shareToWhatsApp(styleId, title, category) {
+  const { fullText } = getSharePayload(styleId, title, category);
+  window.open(`https://wa.me/?text=${encodeURIComponent(fullText)}`, "_blank", "noopener,noreferrer");
+}
+
+function shareToFacebook(styleId, title, category) {
+  const { shareUrl, text } = getSharePayload(styleId, title, category);
+  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(text)}`;
+  window.open(fbUrl, "_blank", "noopener,noreferrer");
+}
+
+async function shareToInstagram(styleId, title, category) {
+  const { fullText } = getSharePayload(styleId, title, category);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(fullText);
+    }
+  } catch (_) {}
+  window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+  alert("Caption na link vimenakiliwa! Fungua Instagram (Story / DM / Post) na u-paste.");
+}
+
+async function copyShareLink(styleId, title, category) {
+  const { fullText } = getSharePayload(styleId, title, category);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(fullText);
+      alert("Link imenakiliwa! Sasa unaweza ku-paste kwenye WhatsApp, Facebook au Instagram.");
+      return;
+    }
+  } catch (_) {}
+  prompt("Nakili link hii:", fullText);
+}
+
+function toggleShareMenu(styleId) {
+  document.querySelectorAll(".kvr-share-menu").forEach(menu => {
+    if (menu.id !== `share-menu-${styleId}`) {
+      menu.style.display = "none";
+    }
+  });
+  const menu = document.getElementById(`share-menu-${styleId}`);
+  if (!menu) return;
+  menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+}
