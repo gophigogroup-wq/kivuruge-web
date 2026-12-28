@@ -1273,3 +1273,143 @@ function updateStudioSplitPreview() {
   const platformShare = raw - creatorShare;
   box.innerHTML = `Bei: <strong>${raw.toLocaleString()} TZS</strong> → Wewe (50%): <strong style="color:#4ADE80;">${creatorShare.toLocaleString()} TZS</strong> • Kivuruge (50%): <strong>${platformShare.toLocaleString()} TZS</strong>`;
 }
+let activeReportRole = "creator";
+let activeAdminReportMode = "overall";
+
+function openReportsModal() {
+  if (!requireAuthOrOpenModal()) return;
+  const savedAdminPw = getAdminPassword();
+  const pwInput = document.getElementById("reportAdminPwInput");
+  if (pwInput && savedAdminPw && !pwInput.value) {
+    pwInput.value = savedAdminPw;
+  }
+  openModal("reportsModal");
+  fetchSelectedReport();
+}
+
+function switchReportRole(role) {
+  activeReportRole = role;
+  document.getElementById("tabCreatorReport")?.classList.toggle("active", role === "creator");
+  document.getElementById("tabAdminReport")?.classList.toggle("active", role === "admin");
+  const adminBox = document.getElementById("adminReportControls");
+  if (adminBox) adminBox.style.display = role === "admin" ? "block" : "none";
+  fetchSelectedReport();
+}
+
+function setAdminReportMode(mode, btn) {
+  activeAdminReportMode = mode;
+  document.getElementById("btnAdminOverall")?.classList.toggle("active", mode === "overall");
+  document.getElementById("btnAdminDetailed")?.classList.toggle("active", mode === "detailed");
+  if (btn) btn.classList.add("active");
+  fetchSelectedReport();
+}
+
+async function fetchSelectedReport() {
+  const token = getToken();
+  const statusEl = document.getElementById("reportStatusMsg");
+  const outEl = document.getElementById("reportOutputBox");
+  if (!outEl) return;
+
+  const period = document.getElementById("reportPeriodSelect")?.value || "day";
+  const fromDate = (document.getElementById("reportFromDate")?.value || "").trim();
+  const toDate = (document.getElementById("reportToDate")?.value || "").trim();
+
+  const params = new URLSearchParams({ period });
+  if (fromDate) params.set("from_date", fromDate);
+  if (toDate) params.set("to_date", toDate);
+
+  if (statusEl) statusEl.textContent = "Inavuta ripoti...";
+  outEl.innerHTML = "";
+
+  try {
+    if (activeReportRole === "creator") {
+      const res = await fetch(`${API_BASE}/v1/reports/creator?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (statusEl) statusEl.textContent = formatApiError(data.detail, "Imeshindwa kuvuta ripoti ya creator.");
+        return;
+      }
+
+      const s = data.summary || {};
+      const c = data.creator || {};
+      if (statusEl) {
+        statusEl.textContent = `Kipindi: ${data.range?.from_date} hadi ${data.range?.to_date}`;
+      }
+
+      const rowsHtml = (data.content_breakdown || []).map(item => `
+        <div style="background:#18181F;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;">${item.title}</div>
+            <div style="font-size:11px;color:#A1A1AA;">Bei: ${Number(item.coin_price || 0).toLocaleString()} TZS • Unlocks: ${item.unlocks || 0}</div>
+          </div>
+          <div style="font-size:13px;font-weight:800;color:#4ADE80;">+${Number(item.earned_tzs || 0).toLocaleString()} TZS</div>
+        </div>
+      `).join("") || `<div style="font-size:12px;color:#A1A1AA;text-align:center;padding:10px;">Hakuna mauzo kwenye kipindi hiki.</div>`;
+
+      outEl.innerHTML = `
+        <div style="background:#18181F;border:1px solid rgba(245,158,11,0.3);border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+          <div><div style="font-size:11px;color:#A1A1AA;">Mapato Yako (50%)</div><div style="font-size:16px;font-weight:800;color:#4ADE80;">${Number(s.creator_earnings_tzs || 0).toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Mauzo Jumla</div><div style="font-size:16px;font-weight:800;color:#FCD34D;">${Number(s.gross_sales_tzs || 0).toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Unlocks / Shabiki</div><div style="font-size:14px;font-weight:800;">${s.total_unlocks || 0} / ${s.shabiki_count || 0}</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Tayari Kutoa</div><div style="font-size:14px;font-weight:800;color:#FBBF24;">${Number(c.available_for_withdraw_tzs || 0).toLocaleString()} TZS</div></div>
+        </div>
+        ${rowsHtml}
+      `;
+      return;
+    }
+
+    const adminPw = (document.getElementById("reportAdminPwInput")?.value || getAdminPassword() || "").trim();
+    if (!adminPw) {
+      if (statusEl) statusEl.textContent = "Weka Admin Password kwanza ili kuvuta ripoti ya Admin.";
+      return;
+    }
+    sessionStorage.setItem("kivuruge_admin_pw", adminPw);
+
+    const endpoint = activeAdminReportMode === "detailed"
+      ? `${API_BASE}/v1/reports/admin/detailed?${params.toString()}`
+      : `${API_BASE}/v1/reports/admin/overall?${params.toString()}`;
+
+    const res = await fetch(endpoint, {
+      headers: { "X-Admin-Password": adminPw },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (statusEl) statusEl.textContent = formatApiError(data.detail, "Imeshindwa kuvuta ripoti ya Admin.");
+      return;
+    }
+
+    if (statusEl) {
+      statusEl.textContent = `Admin (${activeAdminReportMode.toUpperCase()}): ${data.range?.from_date} hadi ${data.range?.to_date}`;
+    }
+
+    if (activeAdminReportMode === "overall") {
+      const ov = data.overall || {};
+      outEl.innerHTML = `
+        <div style="background:#18181F;border:1px solid rgba(245,158,11,0.3);border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+          <div><div style="font-size:11px;color:#A1A1AA;">Kivuruge Share (50%)</div><div style="font-size:16px;font-weight:800;color:#4ADE80;">${Number(ov.total_platform_share_tzs || 0).toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Creator Royalties (50%)</div><div style="font-size:16px;font-weight:800;color:#FCD34D;">${Number(ov.total_creator_share_tzs || 0).toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Jumla ya Top Ups</div><div style="font-size:14px;font-weight:800;">${Number(ov.total_topups_tzs || 0).toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Jumla ya Withdrawals</div><div style="font-size:14px;font-weight:800;color:#F87171;">${Number(ov.total_withdrawals_tzs || 0).toLocaleString()} TZS</div></div>
+        </div>
+      `;
+    } else {
+      const txList = data.transactions || [];
+      outEl.innerHTML = txList.length
+        ? txList.map(tx => `
+            <div style="background:#18181F;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 12px;font-size:12px;">
+              <div style="display:flex;justify-content:space-between;font-weight:800;color:#FCD34D;">
+                <span>${tx.registration_number || tx.handle || "User"} • ${tx.eat_date || ""}</span>
+                <span>${Number(tx.amount_tzs || 0).toLocaleString()} TZS</span>
+              </div>
+              <div style="color:#E4E4E7;margin-top:3px;">${tx.description || tx.bucket}</div>
+              <div style="color:#A1A1AA;font-size:11px;margin-top:2px;">Ref: ${tx.reference_code || "-"} • Creator: ${Number(tx.creator_tzs || 0).toLocaleString()} | Platform: ${Number(tx.platform_tzs || 0).toLocaleString()}</div>
+            </div>
+          `).join("")
+        : `<div style="font-size:12px;color:#A1A1AA;text-align:center;padding:10px;">Hakuna miamala ya kina kwenye kipindi hiki.</div>`;
+    }
+  } catch (e) {
+    if (statusEl) statusEl.textContent = "Hitilafu ya mtandao wakati wa kuvuta ripoti.";
+  }
+}
