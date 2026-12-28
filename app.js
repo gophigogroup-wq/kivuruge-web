@@ -3,7 +3,7 @@ let authMode = "login";
 let currentCategory = "all";
 let currentFeedSource = "community"; 
 let chatPollTimer = null;  
-window.lastRemixUrl = "";
+window.lastRemixUrl = ""; 
 
 const BLOCKED_WORDS_JS = [
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
@@ -750,10 +750,6 @@ async function topUpWallet() {
   const phone = (document.getElementById("topupPhoneInput")?.value || "").trim();
   const msgEl = document.getElementById("walletMsg");
 
-  if (!amountTzs || amountTzs < 100) {
-    if (msgEl) msgEl.textContent = "Weka kiasi kuanzia 100 TZS.";
-    return;
-  }
   if (!phone) {
     if (msgEl) msgEl.textContent = "Weka namba ya simu (mf. 255712345678).";
     return;
