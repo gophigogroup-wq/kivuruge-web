@@ -730,4 +730,323 @@
         <button type="button" class="join-btn" style="padding:8px 11px;" onclick="openWalletModal(); switchWalletTab('topup');" title="Ongeza Salio">
           + TZS
         </button>
-        <button type="button" id="langToggleBtn" class="btn-glass" style="padding
+        <button type="button" id="langToggleBtn" class="btn-glass" style="padding:8px 11px;font-size:11px;border-radius:999px;" onclick="toggleLanguage()" title="Switch Language SW / EN">
+          🌍 SW | EN
+        </button>
+        <button id="joinBtn" class="join-btn" onclick="openModal('authModal')">Join</button>
+      </div>
+    </div>
+
+    <div class="cat-strip">
+      <button class="cat-chip active" onclick="selectCategory('all', this)">🔥 Mzaha wa Mtaa</button>
+      <button class="cat-chip" onclick="selectCategory('ubosi', this)">😎 Bosi wa Kufikirika</button>
+      <button class="cat-chip" onclick="selectCategory('shoo', this)">🕺 Mchezo wa Mwendo</button>
+      <button class="cat-chip" onclick="selectCategory('utani', this)">⚔️ Lipiza Kisasi</button>
+      <button class="cat-chip" onclick="selectCategory('mwendo', this)">😱 Vituko Visivyotarajiwa</button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="container">
+    <section class="hero-card">
+      <div class="hero-inner">
+        <div class="hero-badge">😂 MVURUGE RAFIKI • MATUKIO YA KITAA</div>
+        <h1 class="hero-title">Chagua Tukio. Weka Picha ya Rafiki. Mvuruge WhatsApp!</h1>
+        <p class="hero-desc">Huhitaji kamera ya studio — lete kituko tu! Chagua tukio rasmi la Kivuruge au pakia lako mwenyewe, badilisha sura kwa AI, na uwachekeshe wenzako papo hapo.</p>
+
+        <div class="challenge-banner">
+          <strong style="color:#FBBF24;white-space:nowrap;">🏆 Changamoto ya Wiki:</strong>
+          <span style="color:#FAFAFA;">"Nani anacheza vibaya zaidi kwenye harusi huku akijifanya ndiye mwenye sherehe?"</span>
+        </div>
+
+        <div class="hero-cta-row">
+          <button class="btn-primary" onclick="openStudioModal()">+ Pakia Tukio Lako</button>
+          <button class="btn-glass" onclick="openChatDrawer()">💬 Live Lounge</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="feed-toolbar">
+      <div class="tab-row">
+        <button id="tabOfficialFeed" class="tab-btn" onclick="switchFeedSource('official', this)">🎬 Matukio ya Kivuruge</button>
+        <button id="tabCommunityFeed" class="tab-btn active" onclick="switchFeedSource('community', this)">🔥 Ya Wanachama</button>
+      </div>
+    </div>
+
+    <div id="stylesFeed">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </main>
+
+  <!-- Single-Row Floating Glass Dock -->
+  <nav class="bottom-dock">
+    <button class="dock-item active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <span class="dock-icon">🎬</span>
+      <span>Feed</span>
+    </button>
+    <button class="dock-item" onclick="openChatDrawer()">
+      <span class="live-dot"></span>
+      <span class="dock-icon">💬</span>
+      <span>Chat</span>
+    </button>
+    <button class="dock-create" onclick="openStudioModal()">+ Create</button>
+    <button class="dock-item" onclick="openWalletModal()">
+      <span class="dock-icon">💳</span>
+      <span>Wallet</span>
+    </button>
+    <button class="dock-item" onclick="openModal('authModal')">
+      <span class="dock-icon">👤</span>
+      <span>Account</span>
+    </button>
+  </nav>
+
+  <!-- Auth Modal (Sleek International Glass UI) -->
+  <div id="authModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('authModal')">
+    <div class="modal-sheet" style="max-width:420px;padding:24px;border-radius:28px;background:linear-gradient(165deg,rgba(24,24,32,0.96),rgba(11,11,16,0.98));border:1px solid rgba(255,255,255,0.12);box-shadow:0 30px 90px rgba(0,0,0,0.85);">
+      <div class="modal-head" style="margin-bottom:14px;">
+        <div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#F59E0B;margin-bottom:3px;" translate="no">KIVURUGE • GOPHIGO</div>
+          <h3 style="font-size:20px;font-weight:800;letter-spacing:-0.02em;">Karibu Kivuruge</h3>
+        </div>
+        <button class="close-x" onclick="closeModal('authModal')">✕</button>
+      </div>
+
+      <div class="tab-row" style="margin-bottom:16px;background:rgba(255,255,255,0.04);border-radius:16px;padding:4px;">
+        <button id="tabLogin" class="tab-btn active" onclick="switchAuthMode('login')">Sign In</button>
+        <button id="tabRegister" class="tab-btn" onclick="switchAuthMode('register')">Create Account</button>
+      </div>
+
+      <!-- SIGN IN VIEW -->
+      <div id="loginFields">
+        <label class="field-label" style="margin-top:4px;">Phone Number / Account Number</label>
+        <input id="authLoginId" class="input-box" type="text" placeholder="255712345678 au KVR-0001" autocomplete="username" />
+
+        <label class="field-label">Password</label>
+        <div style="position:relative;display:flex;align-items:center;">
+          <input id="authLoginPassword" class="input-box" type="password" placeholder="Weka password yako" autocomplete="current-password" style="padding-right:44px;" />
+          <button type="button" onclick="togglePasswordVisibility('authLoginPassword', this)" style="position:absolute;right:10px;background:none;border:none;color:#A1A1AA;font-size:16px;cursor:pointer;" title="Ona / Ficha Password">👁️</button>
+        </div>
+
+        <button class="btn-primary" style="width:100%;margin-top:16px;padding:13px 18px;border-radius:15px;" onclick="submitAuth()">Ingia</button>
+
+        <div style="margin-top:12px;text-align:center;">
+          <button type="button" onclick="toggleForgotPasswordPanel()" style="background:none;border:none;color:#FCD34D;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;">
+            Nimesahau nywila?
+          </button>
+        </div>
+
+        <!-- Inajitokeza tu akibonyeza "Nimesahau nywila?" -->
+        <div id="forgotPasswordPanel" style="display:none;margin-top:14px;padding:14px;border-radius:18px;background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.28);">
+          <div style="font-size:12.5px;font-weight:800;color:#FCD34D;margin-bottom:8px;">🔐 Badili Nywila Yako</div>
+
+          <label class="field-label" style="margin-top:6px;">Phone Number / Account Number</label>
+          <input id="resetIdInput" class="input-box" type="text" placeholder="255712345678 au KVR-0001" />
+
+          <label class="field-label" style="margin-top:8px;">Password Mpya</label>
+          <div style="position:relative;display:flex;align-items:center;">
+            <input id="resetNewPasswordInput" class="input-box" type="password" placeholder="Weka password mpya" style="padding-right:44px;" />
+            <button type="button" onclick="togglePasswordVisibility('resetNewPasswordInput', this)" style="position:absolute;right:10px;background:none;border:none;color:#A1A1AA;font-size:16px;cursor:pointer;" title="Ona / Ficha Password">👁️</button>
+          </div>
+
+          <button type="button" class="btn-primary" style="width:100%;margin-top:12px;padding:11px 16px;border-radius:13px;" onclick="submitResetPassword()">
+            Badili Nywila
+          </button>
+        </div>
+      </div>
+
+      <!-- CREATE ACCOUNT VIEW (Full Name, Phone Number, Create Password pekee) -->
+      <div id="registerFields" style="display:none;">
+        <label class="field-label" style="margin-top:4px;">Full Name</label>
+        <input id="authFullName" class="input-box" type="text" placeholder="Jina lako kamili" autocomplete="name" />
+
+        <label class="field-label">Phone Number</label>
+        <input id="authPhone" class="input-box" type="tel" placeholder="255712345678" autocomplete="tel" />
+
+        <label class="field-label">Create Password</label>
+        <div style="position:relative;display:flex;align-items:center;">
+          <input id="authPassword" class="input-box" type="password" placeholder="Tengeneza password" autocomplete="new-password" style="padding-right:44px;" />
+          <button type="button" onclick="togglePasswordVisibility('authPassword', this)" style="position:absolute;right:10px;background:none;border:none;color:#A1A1AA;font-size:16px;cursor:pointer;" title="Ona / Ficha Password">👁️</button>
+        </div>
+
+        <button class="btn-primary" style="width:100%;margin-top:16px;padding:13px 18px;border-radius:15px;" onclick="submitAuth()">Fungua Akaunti</button>
+      </div>
+
+      <div id="kvrRegBadge" style="display:none;margin-top:12px;padding:10px;border-radius:12px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);font-size:12px;color:#FCD34D;text-align:center;">
+        Namba yako ya Kivuruge: <strong id="kvrRegNumber">—</strong>
+      </div>
+
+      <div id="authMsg" class="status-msg" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- VIP Snippe Wallet Modal -->
+  <div id="walletModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('walletModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>💳 Kivuruge Royalty Wallet</h3>
+        <button class="close-x" onclick="closeModal('walletModal')">✕</button>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#1D1B26,#13131A);border:1px solid rgba(245,158,11,0.3);border-radius:18px;padding:16px;margin-bottom:14px;">
+        <div style="font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;">Salio Lako</div>
+        <div id="walletUserCoins" style="font-size:26px;font-weight:800;margin:4px 0;">0 TZS</div>
+        <div style="font-size:12px;color:var(--muted);">Creator Royalties Available: <strong id="walletCreatorTzs" style="color:#4ADE80;">0 TZS</strong></div>
+      </div>
+
+      <div class="tab-row" style="margin-bottom:12px;">
+        <button id="tabTopup" class="tab-btn active" onclick="switchWalletTab('topup')">Top Up (Mobile Money)</button>
+        <button id="tabWithdraw" class="tab-btn" onclick="switchWalletTab('withdraw')">Cash Out Royalties</button>
+      </div>
+
+      <div id="walletTopupPane">
+        <label class="field-label">Chagua Kiasi (Kuanzia 100 TZS)</label>
+        <div class="coin-pack-grid">
+          <button type="button" class="coin-pack selected" onclick="pickCoinPack(500, this)">
+            <strong>500 TZS</strong><br /><span style="font-size:12px;color:#FCD34D;">Kifurushi cha Kuanzia</span>
+          </button>
+          <button type="button" class="coin-pack" onclick="pickCoinPack(4000, this)">
+            <strong>4,000 TZS</strong><br /><span style="font-size:12px;color:#FCD34D;">Remix 1</span>
+          </button>
+          <button type="button" class="coin-pack" onclick="pickCoinPack(8000, this)">
+            <strong>8,000 TZS</strong><br /><span style="font-size:12px;color:#FCD34D;">Remix 2</span>
+          </button>
+          <button type="button" class="coin-pack" onclick="pickCoinPack(20000, this)">
+            <strong>20,000 TZS</strong><br /><span style="font-size:12px;color:#FCD34D;">Remix 5</span>
+          </button>
+        </div>
+
+        <input id="topupCoinsInput" type="hidden" value="500" />
+        <label class="field-label">M-Pesa / Mixx / Airtel / Halopesa Number</label>
+        <input id="topupPhoneInput" class="input-box" type="tel" placeholder="255712345678" />
+        <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="topUpWallet()">Send USSD Payment Prompt</button>
+      </div>
+
+      <div id="walletWithdrawPane" style="display:none;">
+        <label class="field-label">Kiasi cha Kutoa (Min 10,000 TZS)</label>
+        <input id="withdrawCoinsInput" class="input-box" type="number" min="10000" value="10000" />
+        <label class="field-label">Recipient Mobile Number</label>
+        <input id="withdrawPhoneInput" class="input-box" type="tel" placeholder="255712345678" />
+        <label class="field-label">Registered Account Name</label>
+        <input id="withdrawNameInput" class="input-box" type="text" placeholder="Full Legal Name" />
+        <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="withdrawRoyalties()">Withdraw to Mobile Money</button>
+      </div>
+
+      <div id="walletMsg" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- Live Community Chat Drawer -->
+  <div id="chatDrawer" class="modal-backdrop" onclick="if(event.target===this)closeChatDrawer()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>💬 Kivuruge VIP Lounge</h3>
+        <button class="close-x" onclick="closeChatDrawer()">✕</button>
+      </div>
+
+      <div id="chatMessages" class="chat-box"></div>
+
+      <div class="emoji-bar">
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('🔥')">🔥</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('👑')">👑</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('💃')">💃</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('😂')">😂</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('💳')">💳</button>
+        <button type="button" class="emoji-btn" onclick="insertChatEmoji('🇹🇿')">🇹🇿</button>
+      </div>
+
+      <textarea id="chatInput" class="input-box" rows="2" placeholder="Drop a vibe (max 30 words)..." oninput="updateChatWordCount()"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <span id="chatWordCounter" style="font-size:12px;font-weight:700;color:#4ADE80;">0 / 30 words</span>
+        <button id="chatSendBtn" class="btn-primary" style="flex:0;min-width:90px;padding:9px 20px;" onclick="sendChatMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KIVURUGE REMIX STUDIO DRAWER -->
+  <div id="remixModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.84); backdrop-filter:blur(12px); z-index:9999; align-items:flex-end; justify-content:center;">
+    <div style="width:100%; max-width:480px; background:#121218; border:1px solid rgba(255,59,48,0.4); border-radius:26px 26px 0 0; padding:22px; color:#fff; box-shadow:0 -16px 50px rgba(0,0,0,0.75); max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <div style="font-size:18px; font-weight:800; color:#FF6B2C;">⚡ Kivuruge Remix Studio</div>
+          <div id="remixStyleTitle" style="font-size:13px; color:#aaa;">Chagua style & vibe</div>
+        </div>
+        <button onclick="closeRemixModal()" style="background:rgba(255,255,255,0.08); border:none; color:#fff; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer;">×</button>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Kasi ya Dance (Speed)</label>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
+          <button type="button" class="remix-chip" data-speed="slow" onclick="selectRemixSpeed('slow', this)">Slow-Mo</button>
+          <button type="button" class="remix-chip active" data-speed="normal" onclick="selectRemixSpeed('normal', this)">1x</button>
+          <button type="button" class="remix-chip" data-speed="hype" onclick="selectRemixSpeed('hype', this)">Hype</button>
+          <button type="button" class="remix-chip" data-speed="chaos" onclick="selectRemixSpeed('chaos', this)">Chaos</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Vibe & Rangi (Scene FX)</label>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+          <button type="button" class="vibe-chip active" data-vibe="original" onclick="selectRemixVibe('original', this)">Original</button>
+          <button type="button" class="vibe-chip" data-vibe="gold" onclick="selectRemixVibe('gold', this)">Royal Gold</button>
+          <button type="button" class="vibe-chip" data-vibe="night" onclick="selectRemixVibe('night', this)">Kariakoo Night</button>
+          <button type="button" class="vibe-chip" data-vibe="sunset" onclick="selectRemixVibe('sunset', this)">Kigamboni Sunset</button>
+          <button type="button" class="vibe-chip" data-vibe="vhs" onclick="selectRemixVibe('vhs', this)">90s VHS</button>
+          <button type="button" class="vibe-chip" data-vibe="bw" onclick="selectRemixVibe('bw', this)">Noir B&W</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Weka Picha Yako / ya Rafiki (Selfie - AI Replace, Hiari)</label>
+        <input id="remixSelfieInput" type="file" accept="image/*" style="width:100%; padding:9px; border-radius:10px; border:1px dashed rgba(255,90,31,0.55); background:rgba(255,90,31,0.06); color:#fff; font-size:12px; box-sizing:border-box;">
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px; color:#ccc; display:block; margin-bottom:6px;">Andika Caption / Jina la Remix (Hiari)</label>
+        <input id="remixCaptionInput" type="text" maxlength="60" placeholder="Mfano: Team Kariakoo wametisha! 🔥" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:#fff; font-size:13px; box-sizing:border-box;">
+      </div>
+
+      <!-- MVURUGE RAFIKI MODE -->
+      <div id="vuruga-rafiki-box" style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.35); border-radius:14px; padding:12px; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <span style="color:#FBBF24; font-weight:800; font-size:13px;">😂 Mvuruge Rafiki Mode</span>
+          <span style="color:#A1A1AA; font-size:11px;">Hiari</span>
+        </div>
+        <input id="friend-name-input" type="text" maxlength="25" placeholder="Andika jina la rafiki (mf. Juma)..." style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid #3f3f46; background:#18181b; color:#fff; font-size:13px; margin-bottom:8px; box-sizing:border-box;" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button type="button" class="roast-btn" data-preset="bosi" onclick="selectRoastPreset('bosi', this)" style="padding:8px; border-radius:10px; border:1px solid #3f3f46; background:#27272a; color:#e4e4e7; font-size:12px; font-weight:700; cursor:pointer;">😎 Bosi wa Mtaa</button>
+          <button type="button" class="roast-btn" data-preset="shoo" onclick="selectRoastPreset('shoo', this)" style="padding:8px; border-radius:10px; border:1px solid #3f3f46; background:#27272a; color:#e4e4e7; font-size:12px; font-weight:700; cursor:pointer;">🔥 Mcheza Shoo</button>
+          <button type="button" class="roast-btn" data-preset="vip" onclick="selectRoastPreset('vip', this)" style="padding:8px; border-radius:10px; border:1px solid #3f3f46; background:#27272a; color:#e4e4e7; font-size:12px; font-weight:700; cursor:pointer;">👑 VIP wa Harusi</button>
+          <button type="button" class="roast-btn" data-preset="mkimbizi" onclick="selectRoastPreset('mkimbizi', this)" style="padding:8px; border-radius:10px; border:1px solid #3f3f46; background:#27272a; color:#e4e4e7; font-size:12px; font-weight:700; cursor:pointer;">🏃 Kasi ya Ajabu</button>
+        </div>
+      </div>
+
+      <button id="remixSubmitBtn" onclick="submitFxRemix()" style="width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(90deg,#FF3B30,#F59E0B); color:#FFF; font-weight:800; font-size:15px; cursor:pointer;">
+        ⚡ Nivuruge (<span id="remixPrice">4,000</span> TZS)
+      </button>
+
+      <div id="remixStatus" style="margin-top:12px; font-size:13px; color:#FFB703; text-align:center;"></div>
+
+      <div id="remixResultBox" style="display:none; margin-top:14px;">
+        <video id="remixPreviewVideo" controls playsinline autoplay loop style="width:100%; max-height:220px; border-radius:14px; background:#000;"></video>
+
+        <button id="whatsapp-share-btn" type="button" style="display:none; width:100%; margin-top:10px; padding:12px; border:none; border-radius:12px; background:#16A34A; color:#fff; font-weight:800; font-size:14px; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
+          <span>📲</span>
+          <span>Mtumie WhatsApp (Amepigwa!)</span>
+        </button>
+
+        <a id="remixDownloadLink" href="#" target="_blank" style="display:block; text-align:center; margin-top:8px; padding:10px; border-radius:12px; background:rgba(255,255,255,0.1); color:#fff; text-decoration:none; font-weight:700; font-size:13px;">
+          ⬇️ Download / Fungua Video Mpya
+        </a>
+
+        <button id="postRemixBtn" type="button" onclick="postRemixToFeed()" style="width:100%; margin-top:8px; padding:12px; border:none; border-radius:12px; background:linear-gradient(90deg,#10B981,#059669); color:#fff; font-weight:800; font-size:14px; cursor:pointer;">
+          🚀 Post to Feed (Kivuruge)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
