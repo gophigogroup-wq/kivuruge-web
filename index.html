@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw" class="dark">   
-<head>
+<head> 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#07070A" />
@@ -833,26 +833,30 @@
   </main>
 
   <!-- Single-Row Floating Glass Dock -->
-  <nav class="bottom-dock">
-    <button class="dock-item active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-      <span class="dock-icon">🎬</span>
-      <span>Feed</span>
-    </button>
-    <button class="dock-item" onclick="openChatDrawer()">
-      <span class="live-dot"></span>
-      <span class="dock-icon">💬</span>
-      <span>Chat</span>
-    </button>
-    <button class="dock-create" onclick="openStudioModal()">+ Create</button>
-    <button class="dock-item" onclick="openWalletModal()">
-      <span class="dock-icon">💳</span>
-      <span>Wallet</span>
-    </button>
-    <button class="dock-item" onclick="openModal('authModal')">
-      <span class="dock-icon">👤</span>
-      <span>Account</span>
-    </button>
-  </nav>
+ <nav class="bottom-dock">
+  <button class="dock-item active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <span class="dock-icon">🎬</span>
+    <span>Feed</span>
+  </button>
+  <button class="dock-item" onclick="openChatDrawer()">
+    <span class="live-dot"></span>
+    <span class="dock-icon">💬</span>
+    <span>Chat</span>
+  </button>
+  <button class="dock-create" onclick="openStudioModal()">+ Create</button>
+  <button class="dock-item" onclick="openWalletModal()">
+    <span class="dock-icon">💳</span>
+    <span>Wallet</span>
+  </button>
+  <button class="dock-item" onclick="openReportsModal()">
+    <span class="dock-icon">📊</span>
+    <span>Reports</span>
+  </button>
+  <button class="dock-item" onclick="openModal('authModal')">
+    <span class="dock-icon">👤</span>
+    <span>Account</span>
+  </button>
+</nav>
 
   <!-- Auth Modal (Sleek International Glass UI) -->
   <div id="authModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('authModal')">
