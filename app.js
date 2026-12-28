@@ -695,20 +695,22 @@ async function publishNewStyle() {
 
   const titleEl = document.getElementById("styleTitleInput");
   const categoryEl = document.getElementById("styleCategoryInput");
+  const priceEl = document.getElementById("stylePriceInput");
   const fileInput = document.getElementById("styleVideoInput");
   const msgEl = document.getElementById("studioMsg");
 
   const title = (titleEl?.value || "").trim();
   const category = (categoryEl?.value || "utani").toLowerCase();
+  const coinPrice = Number(priceEl?.value ?? 1500);
   const file = fileInput?.files?.[0];
 
   if (!title || !file) {
-    if (msgEl) msgEl.textContent = "Please add a title and choose a video.";
+    if (msgEl) msgEl.textContent = "Tafadhali weka kichwa cha maudhui na chagua faili.";
     return;
   }
 
-  if (containsBlockedContent(title) || containsBlockedContent(file.name)) {
-    if (msgEl) msgEl.textContent = "Maudhui yamezuiwa: hairuhusiwi kuweka maudhui ya ngono / yasiyofaa.";
+  if (coinPrice !== 0 && (coinPrice < 500 || coinPrice > 20000)) {
+    if (msgEl) msgEl.textContent = "Bei lazima iwe kati ya 500 TZS na 20,000 TZS (au 0 TZS).";
     return;
   }
 
@@ -717,6 +719,7 @@ async function publishNewStyle() {
     const form = new FormData();
     form.append("title", title);
     form.append("category", category);
+    form.append("coin_price", String(coinPrice));
     form.append("file", file);
 
     const res = await fetch(`${API_BASE}/v1/styles/upload-direct`, {
@@ -1255,3 +1258,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   loadStyles(currentCategory, currentFeedSource);
 });
+function updateStudioSplitPreview() {
+  const input = document.getElementById("stylePriceInput");
+  const box = document.getElementById("studioSplitPreview");
+  if (!input || !box) return;
+
+  const raw = Number(input.value || 0);
+  if (raw === 0) {
+    box.innerHTML = `Maudhui ya Bure (<strong>0 TZS</strong>) → Wewe: <strong>0 TZS</strong> • Kivuruge: <strong>0 TZS</strong>`;
+    return;
+  }
+  if (raw < 500 || raw > 20000) {
+    box.innerHTML = `<span style="color:#F87171;">⚠️ Bei ya creator lazima iwe kati ya <strong>500 TZS</strong> na <strong>20,000 TZS</strong> (au 0 TZS kwa bure).</span>`;
+    return;
+  }
+
+  const creatorShare = Math.floor(raw / 2);
+  const platformShare = raw - creatorShare;
+  box.innerHTML = `Bei: <strong>${raw.toLocaleString()} TZS</strong> → Wewe (50%): <strong style="color:#4ADE80;">${creatorShare.toLocaleString()} TZS</strong> • Kivuruge (50%): <strong>${platformShare.toLocaleString()} TZS</strong>`;
+}
