@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sw" class="dark">
+<html lang="sw" class="dark"> 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -952,23 +952,19 @@
       </div>
 
       <div id="walletTopupPane">
-        <label class="field-label">Chagua Kiasi (Kuanzia 100 TZS)</label>
+        <label class="field-label">Chagua Chaguo la Kiasi</label>
         <div class="coin-pack-grid">
-          <button type="button" class="coin-pack selected" onclick="pickCoinPack(500, this)">
-            <strong>500 TZS</strong><br /><span style="font-size:12px;color:#FCD34D;">Kifurushi cha Kuanzia</span>
+          <button type="button" class="coin-pack selected" id="packRemixCost" onclick="pickRemixTopup(4000, this)">
+            <strong>4,000 TZS</strong><br /><span style="font-size:12px;color:#FCD34D;">Gharama ya Remix</span>
           </button>
-          <button type="button" class="coin-pack" onclick="pickCoinPack(4000, this)">
-            <strong>4,000 TZS</strong><br /><span style="font-size:12px;color:#FCD34D;">Remix 1</span>
-          </button>
-          <button type="button" class="coin-pack" onclick="pickCoinPack(8000, this)">
-            <strong>8,000 TZS</strong><br /><span style="font-size:12px;color:#FCD34D;">Remix 2</span>
-          </button>
-          <button type="button" class="coin-pack" onclick="pickCoinPack(20000, this)">
-            <strong>20,000 TZS</strong><br /><span style="font-size:12px;color:#FCD34D;">Remix 5</span>
+          <button type="button" class="coin-pack" id="packCustomAmount" onclick="focusCustomTopup(this)">
+            <strong>Kiasi Chako</strong><br /><span style="font-size:12px;color:#FCD34D;">Min 500 TZS</span>
           </button>
         </div>
 
-        <input id="topupCoinsInput" type="hidden" value="500" />
+        <label class="field-label">Au Andika Kiasi Unachotaka (Min 500 TZS)</label>
+        <input id="topupCoinsInput" class="input-box" type="number" min="500" step="100" value="4000" placeholder="Mfano: 500 au 4000" oninput="syncCustomTopupSelection()" />
+
         <label class="field-label">M-Pesa / Mixx / Airtel / Halopesa Number</label>
         <input id="topupPhoneInput" class="input-box" type="tel" placeholder="255712345678" />
         <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="topUpWallet()">Send USSD Payment Prompt</button>
