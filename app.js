@@ -52,8 +52,7 @@ async function adminDeleteStyle(styleId, title) {
       body: fd
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      alert(data.detail || "Imeshindwa kufuta video.");
+    if (msgEl) msgEl.textContent = formatApiError(data.detail, "Imeshindwa kufungua akaunti.");
       return;
     }
     alert("Video imefutwa kikamilifu.");
@@ -1180,4 +1179,23 @@ async function submitChangePassword() {
   } catch (e) {
     if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
   }
+}
+function formatApiError(detail, fallback = "Hitilafu imetokea. Jaribu tena.") {
+  if (!detail) return fallback;
+  if (typeof detail === "string") return detail;
+  if (typeof detail.message === "string") return detail.message;
+  if (Array.isArray(detail)) {
+    const msgs = detail
+      .map(item => (typeof item === "string" ? item : item?.msg))
+      .filter(Boolean);
+    return msgs.length ? msgs.join(" | ") : fallback;
+  }
+  if (typeof detail === "object") {
+    try {
+      return JSON.stringify(detail);
+    } catch (_) {
+      return fallback;
+    }
+  }
+  return String(detail);
 }
