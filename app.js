@@ -1128,3 +1128,73 @@ function toggleShareMenu(styleId) {
   if (!menu) return;
   menu.style.display = menu.style.display === "flex" ? "none" : "flex";
 }
+function getKivurugeShareData(styleId, title, category) {
+  const cleanId = encodeURIComponent(styleId || "");
+  const shareUrl = `${window.location.origin}/?style=${cleanId}`;
+  const cleanTitle = (title || "Trending Video").replace(/\s+/g, " ").trim();
+  const tag = category ? ` #${String(category).replace(/[^a-zA-Z0-9]/g, "")}` : " #Kivuruge";
+  const message = `🔥 Angalia hii kwenye Kivuruge: "${cleanTitle}"${tag} — Gophigo`;
+  return {
+    shareUrl,
+    message,
+    fullShareText: `${message}\n${shareUrl}`,
+  };
+}
+
+function toggleKvrShareMenu(event, styleId) {
+  if (event) {
+    event.stopPropagation();
+  }
+  document.querySelectorAll(".kvr-share-dropdown").forEach((menu) => {
+    if (menu.id !== `kvr-share-${styleId}`) {
+      menu.style.display = "none";
+    }
+  });
+  const target = document.getElementById(`kvr-share-${styleId}`);
+  if (!target) return;
+  target.style.display = target.style.display === "flex" ? "none" : "flex";
+}
+
+function shareKvrWhatsApp(styleId, title, category) {
+  const { fullShareText } = getKivurugeShareData(styleId, title, category);
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(fullShareText)}`;
+  window.open(waUrl, "_blank", "noopener,noreferrer");
+}
+
+function shareKvrFacebook(styleId, title, category) {
+  const { shareUrl, message } = getKivurugeShareData(styleId, title, category);
+  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(message)}`;
+  window.open(fbUrl, "_blank", "noopener,noreferrer");
+}
+
+async function shareKvrInstagram(styleId, title, category) {
+  const { fullShareText } = getKivurugeShareData(styleId, title, category);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(fullShareText);
+    }
+  } catch (_) {}
+  window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+  alert("Ujumbe na link vimenakiliwa! Fungua Instagram (Story / DM / Post) na u-paste.");
+}
+
+async function copyKvrShareLink(styleId, title, category) {
+  const { fullShareText } = getKivurugeShareData(styleId, title, category);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(fullShareText);
+      alert("Link imenakiliwa! Sasa unaweza ku-paste kwenye WhatsApp, Facebook au Instagram.");
+      return;
+    }
+  } catch (_) {}
+  prompt("Nakili link hii:", fullShareText);
+}
+
+// Kufunga menyu ya Share ukibonyeza nje ya kadi
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".kvr-share-wrap")) {
+    document.querySelectorAll(".kvr-share-dropdown").forEach((menu) => {
+      menu.style.display = "none";
+    });
+  }
+});
