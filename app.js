@@ -15,6 +15,14 @@ function containsBlockedContent(textVal) {
   return BLOCKED_WORDS_JS.some(w => lower.includes(w));
 }
 
+function escapeJsAttr(val) {
+  return String(val ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/"/g, "&quot;")
+    .replace(/\n/g, " ");
+}
+
 function formatApiError(detail, fallback = "Hitilafu imetokea. Jaribu tena.") {
   if (!detail) return fallback;
   if (typeof detail === "string") return detail;
@@ -192,6 +200,76 @@ function switchFeedSource(source, btn) {
   document.getElementById("tabCommunityFeed")?.classList.toggle("active", source === "community");
   loadStyles(currentCategory, source);
 }
+
+function getKivurugeShareData(styleId, title, category) {
+  const cleanId = encodeURIComponent(styleId || "");
+  const shareUrl = `${window.location.origin}/?style=${cleanId}`;
+  const cleanTitle = (title || "Trending Video").replace(/\s+/g, " ").trim();
+  const tag = category ? ` #${String(category).replace(/[^a-zA-Z0-9]/g, "")}` : " #Kivuruge";
+  const message = `🔥 Angalia hii kwenye Kivuruge: "${cleanTitle}"${tag} — Gophigo`;
+  return {
+    shareUrl,
+    message,
+    fullShareText: `${message}\n${shareUrl}`,
+  };
+}
+
+function toggleKvrShareMenu(event, styleId) {
+  if (event) {
+    event.stopPropagation();
+  }
+  document.querySelectorAll(".kvr-share-dropdown").forEach((menu) => {
+    if (menu.id !== `kvr-share-${styleId}`) {
+      menu.style.display = "none";
+    }
+  });
+  const target = document.getElementById(`kvr-share-${styleId}`);
+  if (!target) return;
+  target.style.display = target.style.display === "flex" ? "none" : "flex";
+}
+
+function shareKvrWhatsApp(styleId, title, category) {
+  const { fullShareText } = getKivurugeShareData(styleId, title, category);
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(fullShareText)}`;
+  window.open(waUrl, "_blank", "noopener,noreferrer");
+}
+
+function shareKvrFacebook(styleId, title, category) {
+  const { shareUrl, message } = getKivurugeShareData(styleId, title, category);
+  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(message)}`;
+  window.open(fbUrl, "_blank", "noopener,noreferrer");
+}
+
+async function shareKvrInstagram(styleId, title, category) {
+  const { fullShareText } = getKivurugeShareData(styleId, title, category);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(fullShareText);
+    }
+  } catch (_) {}
+  window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+  alert("Ujumbe na link vimenakiliwa! Fungua Instagram (Story / DM / Post) na u-paste.");
+}
+
+async function copyKvrShareLink(styleId, title, category) {
+  const { fullShareText } = getKivurugeShareData(styleId, title, category);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(fullShareText);
+      alert("Link imenakiliwa! Sasa unaweza ku-paste kwenye WhatsApp, Facebook au Instagram.");
+      return;
+    }
+  } catch (_) {}
+  prompt("Nakili link hii:", fullShareText);
+}
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".kvr-share-wrap")) {
+    document.querySelectorAll(".kvr-share-dropdown").forEach((menu) => {
+      menu.style.display = "none";
+    });
+  }
+});
 
 async function submitAuth() {
   const msgEl = document.getElementById("authMsg");
@@ -450,7 +528,9 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
       const initials = handle.slice(0, 2).toUpperCase();
       const copies = s.copy_count || 0;
       const price = Number(s.price_tzs || s.coin_price || 4000);
-      const safeTitle = String(s.title || "Kivuruge Style").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      const safeTitleHtml = String(s.title || "Kivuruge Style").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      const safeTitleJs = escapeJsAttr(s.title || "Trending Video");
+      const safeCatJs = escapeJsAttr(s.category || "kivuruge");
       const videoUrl = s.preview_video_url || s.remix_url || "";
       return `
         <article class="style-card">
@@ -492,13 +572,43 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
             <div class="royalty-stat">🔥 <strong>${copies}</strong> Remixes</div>
             <div style="display:flex;align-items:center;gap:6px;">
               ${isAdminActive ? `
-                <button type="button" onclick="adminDeleteStyle('${s.id}', '${safeTitle}')"
+                <button type="button" onclick="adminDeleteStyle('${s.id}', '${safeTitleJs}')"
                   style="padding:9px 11px;border-radius:12px;border:1px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.18);color:#F87171;font-size:12px;font-weight:800;cursor:pointer;"
                   title="Futa Video (Admin)">
                   🗑️ Futa
                 </button>
               ` : ""}
-              <button class="use-style-btn" data-id="${s.id}" data-title="${safeTitle}" data-price="${price}" onclick="openRemixModal(this.dataset.id, this.dataset.title, Number(this.dataset.price))">⚡ Nivuruge</button>
+
+              <div class="kvr-share-wrap" style="position:relative;display:inline-flex;align-items:center;">
+                <button type="button"
+                  onclick="toggleKvrShareMenu(event, '${s.id}')"
+                  style="padding:9px 11px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#FAFAFA;font-size:12px;font-weight:800;cursor:pointer;">
+                  📤 Share
+                </button>
+
+                <div id="kvr-share-${s.id}" class="kvr-share-dropdown"
+                  onclick="event.stopPropagation()"
+                  style="display:none;position:absolute;bottom:44px;right:0;z-index:30;flex-direction:column;gap:6px;min-width:168px;padding:8px;border-radius:14px;background:#14141B;border:1px solid rgba(255,255,255,0.14);box-shadow:0 14px 36px rgba(0,0,0,0.75);">
+                  <button type="button" onclick="shareKvrWhatsApp('${s.id}', '${safeTitleJs}', '${safeCatJs}')"
+                    style="padding:8px 10px;border-radius:10px;border:none;background:rgba(34,197,94,0.16);color:#4ADE80;font-size:12px;font-weight:700;text-align:left;cursor:pointer;">
+                    💬 WhatsApp
+                  </button>
+                  <button type="button" onclick="shareKvrFacebook('${s.id}', '${safeTitleJs}', '${safeCatJs}')"
+                    style="padding:8px 10px;border-radius:10px;border:none;background:rgba(59,130,246,0.16);color:#60A5FA;font-size:12px;font-weight:700;text-align:left;cursor:pointer;">
+                    📘 Facebook
+                  </button>
+                  <button type="button" onclick="shareKvrInstagram('${s.id}', '${safeTitleJs}', '${safeCatJs}')"
+                    style="padding:8px 10px;border-radius:10px;border:none;background:rgba(236,72,153,0.16);color:#F472B6;font-size:12px;font-weight:700;text-align:left;cursor:pointer;">
+                    📸 Instagram
+                  </button>
+                  <button type="button" onclick="copyKvrShareLink('${s.id}', '${safeTitleJs}', '${safeCatJs}')"
+                    style="padding:8px 10px;border-radius:10px;border:none;background:rgba(245,158,11,0.16);color:#FCD34D;font-size:12px;font-weight:700;text-align:left;cursor:pointer;">
+                    🔗 Copy Link
+                  </button>
+                </div>
+              </div>
+
+              <button class="use-style-btn" data-id="${s.id}" data-title="${safeTitleHtml}" data-price="${price}" onclick="openRemixModal(this.dataset.id, this.dataset.title, Number(this.dataset.price))">⚡ Nivuruge</button>
             </div>
           </div>
         </article>
@@ -1075,126 +1185,4 @@ document.addEventListener("DOMContentLoaded", () => {
     updateUserHeader();
   }
   loadStyles(currentCategory, currentFeedSource);
-});
-function getSharePayload(styleId, title, category) {
-  const shareUrl = `${window.location.origin}/?style=${encodeURIComponent(styleId)}`;
-  const cleanTitle = title || "Trending Video";
-  const cleanCat = category ? ` (#${String(category).replace(/\s+/g, "")})` : "";
-  const text = `🔥 Angalia hii kwenye Kivuruge: "${cleanTitle}"${cleanCat} — Gophigo • kivuruge.co.tz`;
-  return { shareUrl, text, fullText: `${text}\n${shareUrl}` };
-}
-
-function shareToWhatsApp(styleId, title, category) {
-  const { fullText } = getSharePayload(styleId, title, category);
-  window.open(`https://wa.me/?text=${encodeURIComponent(fullText)}`, "_blank", "noopener,noreferrer");
-}
-
-function shareToFacebook(styleId, title, category) {
-  const { shareUrl, text } = getSharePayload(styleId, title, category);
-  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(text)}`;
-  window.open(fbUrl, "_blank", "noopener,noreferrer");
-}
-
-async function shareToInstagram(styleId, title, category) {
-  const { fullText } = getSharePayload(styleId, title, category);
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(fullText);
-    }
-  } catch (_) {}
-  window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
-  alert("Caption na link vimenakiliwa! Fungua Instagram (Story / DM / Post) na u-paste.");
-}
-
-async function copyShareLink(styleId, title, category) {
-  const { fullText } = getSharePayload(styleId, title, category);
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(fullText);
-      alert("Link imenakiliwa! Sasa unaweza ku-paste kwenye WhatsApp, Facebook au Instagram.");
-      return;
-    }
-  } catch (_) {}
-  prompt("Nakili link hii:", fullText);
-}
-
-function toggleShareMenu(styleId) {
-  document.querySelectorAll(".kvr-share-menu").forEach(menu => {
-    if (menu.id !== `share-menu-${styleId}`) {
-      menu.style.display = "none";
-    }
-  });
-  const menu = document.getElementById(`share-menu-${styleId}`);
-  if (!menu) return;
-  menu.style.display = menu.style.display === "flex" ? "none" : "flex";
-}
-function getKivurugeShareData(styleId, title, category) {
-  const cleanId = encodeURIComponent(styleId || "");
-  const shareUrl = `${window.location.origin}/?style=${cleanId}`;
-  const cleanTitle = (title || "Trending Video").replace(/\s+/g, " ").trim();
-  const tag = category ? ` #${String(category).replace(/[^a-zA-Z0-9]/g, "")}` : " #Kivuruge";
-  const message = `🔥 Angalia hii kwenye Kivuruge: "${cleanTitle}"${tag} — Gophigo`;
-  return {
-    shareUrl,
-    message,
-    fullShareText: `${message}\n${shareUrl}`,
-  };
-}
-
-function toggleKvrShareMenu(event, styleId) {
-  if (event) {
-    event.stopPropagation();
-  }
-  document.querySelectorAll(".kvr-share-dropdown").forEach((menu) => {
-    if (menu.id !== `kvr-share-${styleId}`) {
-      menu.style.display = "none";
-    }
-  });
-  const target = document.getElementById(`kvr-share-${styleId}`);
-  if (!target) return;
-  target.style.display = target.style.display === "flex" ? "none" : "flex";
-}
-
-function shareKvrWhatsApp(styleId, title, category) {
-  const { fullShareText } = getKivurugeShareData(styleId, title, category);
-  const waUrl = `https://wa.me/?text=${encodeURIComponent(fullShareText)}`;
-  window.open(waUrl, "_blank", "noopener,noreferrer");
-}
-
-function shareKvrFacebook(styleId, title, category) {
-  const { shareUrl, message } = getKivurugeShareData(styleId, title, category);
-  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(message)}`;
-  window.open(fbUrl, "_blank", "noopener,noreferrer");
-}
-
-async function shareKvrInstagram(styleId, title, category) {
-  const { fullShareText } = getKivurugeShareData(styleId, title, category);
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(fullShareText);
-    }
-  } catch (_) {}
-  window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
-  alert("Ujumbe na link vimenakiliwa! Fungua Instagram (Story / DM / Post) na u-paste.");
-}
-
-async function copyKvrShareLink(styleId, title, category) {
-  const { fullShareText } = getKivurugeShareData(styleId, title, category);
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(fullShareText);
-      alert("Link imenakiliwa! Sasa unaweza ku-paste kwenye WhatsApp, Facebook au Instagram.");
-      return;
-    }
-  } catch (_) {}
-  prompt("Nakili link hii:", fullShareText);
-}
-
-// Kufunga menyu ya Share ukibonyeza nje ya kadi
-document.addEventListener("click", (e) => {
-  if (!e.target.closest(".kvr-share-wrap")) {
-    document.querySelectorAll(".kvr-share-dropdown").forEach((menu) => {
-      menu.style.display = "none";
-    });
-  }
 });
