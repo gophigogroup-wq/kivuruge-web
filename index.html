@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sw" class="dark">  
+<html lang="sw" class="dark">   
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -933,6 +933,10 @@
   </div>
 
   <!-- VIP Snippe Wallet Modal -->
+  <button class="dock-item" onclick="openReportsModal()">
+      <span class="dock-icon">📊</span>
+      <span>Reports</span>
+    </button>
   <div id="walletModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('walletModal')">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1133,7 +1137,43 @@
       </div>
     </div>
   </div>
+ <!-- Creator & Admin Reports Modal -->
+  <div id="reportsModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('reportsModal')">
+    <div class="modal-sheet" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>📊 Ripoti za Kivuruge (Creator & Admin)</h3>
+        <button class="close-x" onclick="closeModal('reportsModal')">✕</button>
+      </div>
 
+      <div class="tab-row" style="margin-bottom:12px;max-width:100%;">
+        <button id="tabCreatorReport" class="tab-btn active" onclick="switchReportRole('creator')">🎬 Ripoti ya Creator</button>
+        <button id="tabAdminReport" class="tab-btn" onclick="switchReportRole('admin')">🛡️ Ripoti ya Admin</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+        <select id="reportPeriodSelect" class="input-box" style="padding:9px 10px;font-size:12.5px;" onchange="fetchSelectedReport()">
+          <option value="day">📅 Leo / Siku</option>
+          <option value="week">🗓️ Wiki (Siku 7)</option>
+          <option value="month">📆 Mwezi Huu</option>
+        </select>
+        <input id="reportFromDate" class="input-box" type="date" style="padding:9px 10px;font-size:12px;" title="Tarehe ya Kuanzia" />
+        <input id="reportToDate" class="input-box" type="date" style="padding:9px 10px;font-size:12px;" title="Tarehe ya Mwisho" />
+      </div>
+
+      <div id="adminReportControls" style="display:none;margin-bottom:10px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.25);">
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <button id="btnAdminOverall" type="button" class="cat-chip active" style="flex:1;text-align:center;" onclick="setAdminReportMode('overall', this)">📈 Overall Report</button>
+          <button id="btnAdminDetailed" type="button" class="cat-chip" style="flex:1;text-align:center;" onclick="setAdminReportMode('detailed', this)">📋 Detailed Report</button>
+        </div>
+        <input id="reportAdminPwInput" class="input-box" type="password" placeholder="Weka Admin Password (au tumia iliyohifadhiwa)" style="padding:9px 12px;font-size:12.5px;" />
+      </div>
+
+      <button class="btn-primary" style="width:100%;padding:10px 16px;" onclick="fetchSelectedReport()">🔄 Vuta Ripoti</button>
+
+      <div id="reportStatusMsg" class="status-msg"></div>
+      <div id="reportOutputBox" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
   <script src="/app.js"></script>
 </body>
 </html>
