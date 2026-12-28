@@ -4,7 +4,7 @@ let currentCategory = "all";
 let currentFeedSource = "community"; 
 let chatPollTimer = null;   
 window.lastRemixUrl = ""; 
-
+ 
 const BLOCKED_WORDS_JS = [
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
   "ngono", "uchi", "malaya", "kuma", "mboo", "mkundu", "tombana", "kusagana"
