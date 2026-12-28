@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
 let currentFeedSource = "community";
-let chatPollTimer = null;
+let chatPollTimer = null; 
 window.lastRemixUrl = "";
 
 const BLOCKED_WORDS_JS = [
@@ -472,18 +472,19 @@ async function updateUserHeader() {
 
     const joinBtn = document.getElementById("joinBtn");
     if (joinBtn) {
-      if (displayName && savedKvr) {
-        joinBtn.textContent = `${displayName} • ${savedKvr}`;
-      } else if (displayName) {
-        joinBtn.textContent = displayName;
+      const fullLabel = [displayName, savedKvr].filter(Boolean).join(" • ") || "Account";
+      joinBtn.title = fullLabel;
+      if (savedKvr && displayName) {
+        const firstName = displayName.trim().split(/\s+/)[0];
+        joinBtn.textContent = `${firstName} • ${savedKvr}`;
       } else if (savedKvr) {
         joinBtn.textContent = savedKvr;
+      } else if (displayName) {
+        joinBtn.textContent = displayName.trim().split(/\s+/)[0];
       } else {
         joinBtn.textContent = "Account";
       }
     }
-  } catch (e) {}
-}
 
 async function loadStyles(category = currentCategory, source = currentFeedSource) {
   currentCategory = category;
