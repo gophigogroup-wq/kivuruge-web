@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
-let currentFeedSource = "community";
+let currentFeedSource = "community"; 
 let chatPollTimer = null; 
 window.lastRemixUrl = "";
 
@@ -485,6 +485,8 @@ async function updateUserHeader() {
         joinBtn.textContent = "Account";
       }
     }
+  } catch (e) {}
+}
 
 async function loadStyles(category = currentCategory, source = currentFeedSource) {
   currentCategory = category;
