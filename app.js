@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
 let currentFeedSource = "community"; 
-let chatPollTimer = null; 
+let chatPollTimer = null;  
 window.lastRemixUrl = "";
 
 const BLOCKED_WORDS_JS = [
@@ -186,6 +186,72 @@ function pickCoinPack(amountTzs, btn) {
   if (input) input.value = amountTzs;
   document.querySelectorAll(".coin-pack").forEach(el => el.classList.remove("selected"));
   if (btn) btn.classList.add("selected");
+}
+
+function pickRemixTopup(remixAmount = 4000, btn = null) {
+  const targetBtn = btn || document.getElementById("packRemixCost");
+  pickCoinPack(remixAmount, targetBtn);
+}
+
+function focusCustomTopup(btn = null) {
+  const targetBtn = btn || document.getElementById("packCustomAmount");
+  document.querySelectorAll(".coin-pack").forEach(el => el.classList.remove("selected"));
+  if (targetBtn) targetBtn.classList.add("selected");
+  const input = document.getElementById("topupCoinsInput");
+  if (input) {
+    if (Number(input.value) === 4000) input.value = "";
+    input.focus();
+  }
+}
+
+function syncCustomTopupSelection() {
+  const input = document.getElementById("topupCoinsInput");
+  const val = Number(input?.value || 0);
+  const remixBtn = document.getElementById("packRemixCost");
+  const customBtn = document.getElementById("packCustomAmount");
+  document.querySelectorAll(".coin-pack").forEach(el => el.classList.remove("selected"));
+  if (val === 4000 && remixBtn) {
+    remixBtn.classList.add("selected");
+  } else if (customBtn) {
+    customBtn.classList.add("selected");
+  }
+}
+
+async function topUpWallet() {
+  if (!requireAuthOrOpenModal()) return;
+  const token = getToken();
+  const amountTzs = Number(document.getElementById("topupCoinsInput")?.value || 0);
+  const phone = (document.getElementById("topupPhoneInput")?.value || "").trim();
+  const msgEl = document.getElementById("walletMsg");
+
+  if (!amountTzs || amountTzs < 500) {
+    if (msgEl) msgEl.textContent = "Weka kiasi kuanzia 500 TZS.";
+    return;
+  }
+  if (!phone) {
+    if (msgEl) msgEl.textContent = "Weka namba ya simu (mf. 255712345678).";
+    return;
+  }
+
+  try {
+    if (msgEl) msgEl.textContent = "Inatuma ombi la malipo la Snippe kwenye simu yako...";
+    const res = await fetch(`${API_BASE}/v1/wallet/topup/mobile-money`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ amount_tzs: amountTzs, phone_number: phone })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (msgEl) {
+      msgEl.textContent = res.ok
+        ? `USSD imetumwa! Thibitisha ${(data.amount_tzs ?? amountTzs).toLocaleString()} TZS kwenye simu yako.`
+        : formatApiError(data.detail, "Imeshindwa kutuma ombi la malipo.");
+    }
+  } catch (e) {
+    if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
+  }
 }
 
 function selectCategory(cat, btn) {
