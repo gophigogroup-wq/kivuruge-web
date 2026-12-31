@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all"; 
-let currentFeedSource = "community"; 
+let currentFeedSource = "community";  
 let chatPollTimer = null;    
 window.lastRemixUrl = "";  
   
@@ -1143,7 +1143,36 @@ async function setShabiki(styleId, isShabiki) {
 function getCurrentLang() {
   return localStorage.getItem("kivuruge_lang") || "sw";
 }
-
+const UI_TEXT = {
+  sw: {
+    brandSub: "Mtandao wa Vituko & Mitindo",
+    badge: "😂 MVURUGE RAFIKI • MATUKIO YA KITAA",
+    heroTitle: "Chagua Tukio. Weka Picha ya Rafiki. Mvuruge WhatsApp!",
+    heroDesc: "Huhitaji kamera ya studio — lete kituko tu! Chagua tukio rasmi la Kivuruge au pakia lako mwenyewe, badilisha sura kwa AI, na uwachekeshe wenzako papo hapo.",
+    challengeLabel: "🏆 Changamoto ya Wiki:",
+    challengeText: "\"Nani anacheza vibaya zaidi kwenye harusi huku akijifanya ndiye mwenye sherehe?\"",
+    uploadBtn: "+ Pakia Tukio Lako",
+    chatBtn: "💬 Live Lounge",
+    officialTab: "🎬 Matukio ya Kivuruge",
+    communityTab: "🔥 Ya Wanachama",
+    createDock: "+ Create",
+    useBtn: "⚡ Nivuruge"
+  },
+  en: {
+    brandSub: "AI Comedy & Style Network",
+    badge: "😂 ROAST A FRIEND • STREET COMEDY",
+    heroTitle: "Pick a Scene. Drop a Friend's Photo. Roast on WhatsApp!",
+    heroDesc: "No studio camera needed — just bring the vibe! Pick an official Kivuruge scene or upload your own, swap faces with AI, and make your crew laugh instantly.",
+    challengeLabel: "🏆 Weekly Challenge:",
+    challengeText: "\"Who dances worst at a wedding while acting like the host of the party?\"",
+    uploadBtn: "+ Upload Your Scene",
+    chatBtn: "💬 Live Lounge",
+    officialTab: "🎬 Kivuruge Official",
+    communityTab: "🔥 Community Feed",
+    createDock: "+ Create",
+    useBtn: "⚡ Remix Now"
+  }
+};
 function applyLanguage(lang = getCurrentLang()) {
   const chosen = UI_TEXT[lang] ? lang : "sw";
   localStorage.setItem("kivuruge_lang", chosen);
