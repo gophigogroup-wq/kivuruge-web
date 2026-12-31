@@ -3,7 +3,7 @@ let authMode = "login";
 let currentCategory = "all";
 let currentFeedSource = "community"; 
 let chatPollTimer = null;   
-window.lastRemixUrl = ""; 
+window.lastRemixUrl = "";  
  
 const BLOCKED_WORDS_JS = [
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
@@ -573,7 +573,10 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
     const url = qs
       ? `${API_BASE}/v1/styles/feed?${qs}`
       : `${API_BASE}/v1/styles/feed`;
-    const res = await fetch(url);
+
+    const token = getToken();
+    const headers = token ? { "Authorization": `Bearer ${token}` } : {};
+    const res = await fetch(url, { headers });
     if (!res.ok) {
       feed.innerHTML = `<div class="hero-card" style="text-align:center;">Could not load styles yet.</div>`;
       return;
@@ -602,6 +605,14 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
       const safeTitleJs = escapeJsAttr(s.title || "Trending Video");
       const safeCatJs = escapeJsAttr(s.category || "kivuruge");
       const videoUrl = s.preview_video_url || s.remix_url || "";
+      const isFan = Boolean(s.user_is_shabiki);
+
+      const yesStyle = isFan
+        ? "padding:2px 7px;border-radius:8px;border:1px solid #22C55E;background:#22C55E;color:#09090B;font-size:11px;font-weight:800;cursor:pointer;"
+        : "padding:2px 7px;border-radius:8px;border:1px solid #22C55E;background:rgba(34,197,94,0.12);color:#4ADE80;font-size:11px;font-weight:800;cursor:pointer;";
+
+      const noStyle = "padding:2px 7px;border-radius:8px;border:1px solid #EF4444;background:rgba(239,68,68,0.12);color:#F87171;font-size:11px;font-weight:800;cursor:pointer;";
+
       return `
         <article class="style-card">
           <div class="style-card-header">
@@ -615,12 +626,12 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
                     Shabiki (<span id="shabiki-count-${s.id}">${s.shabiki_count || 0}</span>)
                   </span>
                   <button type="button" id="shabiki-yes-${s.id}" onclick="setShabiki('${s.id}', true)"
-                    style="padding:2px 7px;border-radius:8px;border:1px solid #22C55E;background:rgba(34,197,94,0.12);color:#4ADE80;font-size:11px;font-weight:800;cursor:pointer;"
+                    style="${yesStyle}"
                     title="Kuwa Shabiki">
                     ✅
                   </button>
                   <button type="button" id="shabiki-no-${s.id}" onclick="setShabiki('${s.id}', false)"
-                    style="padding:2px 7px;border-radius:8px;border:1px solid #EF4444;background:rgba(239,68,68,0.12);color:#F87171;font-size:11px;font-weight:800;cursor:pointer;"
+                    style="${noStyle}"
                     title="Ondoka / Si Shabiki">
                     ❌
                   </button>
@@ -629,7 +640,9 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
             </div>
             <div class="price-tag">${price.toLocaleString()} TZS</div>
           </div>
-
+      `;
+    }).join("");
+   
           <div class="video-stage">
             <span class="video-cat-pill">${s.category || "style"}</span>
             <span style="position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,0.68); color:#FFB703; font-size:11px; font-weight:800; padding:4px 9px; border-radius:8px; pointer-events:none; border:1px solid rgba(255,183,3,0.45);">kivuruge.co.tz • Gophigo</span>
