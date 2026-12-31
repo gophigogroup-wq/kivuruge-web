@@ -4,7 +4,7 @@ let currentCategory = "all";
 let currentFeedSource = "community"; 
 let chatPollTimer = null;   
 window.lastRemixUrl = "";  
- 
+  
 const BLOCKED_WORDS_JS = [
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
   "ngono", "uchi", "malaya", "kuma", "mboo", "mkundu", "tombana", "kusagana"
@@ -554,7 +554,6 @@ async function updateUserHeader() {
     }
   } catch (e) {}
 }
-
 async function loadStyles(category = currentCategory, source = currentFeedSource) {
   currentCategory = category;
   currentFeedSource = source;
@@ -574,9 +573,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
       ? `${API_BASE}/v1/styles/feed?${qs}`
       : `${API_BASE}/v1/styles/feed`;
 
-    const token = getToken();
-    const headers = token ? { "Authorization": `Bearer ${token}` } : {};
-    const res = await fetch(url, { headers });
+    const res = await fetch(url);
     if (!res.ok) {
       feed.innerHTML = `<div class="hero-card" style="text-align:center;">Could not load styles yet.</div>`;
       return;
@@ -593,115 +590,6 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
         </div>`;
       return;
     }
-
-    const isAdminActive = Boolean(getAdminPassword());
-
-    feed.innerHTML = styles.map(s => {
-      const handle = s.creator_handle || "creator";
-      const initials = handle.slice(0, 2).toUpperCase();
-      const copies = s.copy_count || 0;
-      const price = Number(s.price_tzs || s.coin_price || 4000);
-      const safeTitleHtml = String(s.title || "Kivuruge Style").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-      const safeTitleJs = escapeJsAttr(s.title || "Trending Video");
-      const safeCatJs = escapeJsAttr(s.category || "kivuruge");
-      const videoUrl = s.preview_video_url || s.remix_url || "";
-      const isFan = Boolean(s.user_is_shabiki);
-
-      const yesStyle = isFan
-        ? "padding:2px 7px;border-radius:8px;border:1px solid #22C55E;background:#22C55E;color:#09090B;font-size:11px;font-weight:800;cursor:pointer;"
-        : "padding:2px 7px;border-radius:8px;border:1px solid #22C55E;background:rgba(34,197,94,0.12);color:#4ADE80;font-size:11px;font-weight:800;cursor:pointer;";
-
-      const noStyle = "padding:2px 7px;border-radius:8px;border:1px solid #EF4444;background:rgba(239,68,68,0.12);color:#F87171;font-size:11px;font-weight:800;cursor:pointer;";
-
-      return `
-        <article class="style-card">
-          <div class="style-card-header">
-            <div class="creator-info">
-              <div class="avatar-ring"><div class="avatar-inner">${initials}</div></div>
-              <div>
-                <div class="style-title">${s.title}</div>
-                <div class="creator-sub">@${handle} • Founding Creator</div>
-                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
-                  <span style="font-size:11px;color:#FCD34D;font-weight:700;">
-                    Shabiki (<span id="shabiki-count-${s.id}">${s.shabiki_count || 0}</span>)
-                  </span>
-                  <button type="button" id="shabiki-yes-${s.id}" onclick="setShabiki('${s.id}', true)"
-                    style="${yesStyle}"
-                    title="Kuwa Shabiki">
-                    ✅
-                  </button>
-                  <button type="button" id="shabiki-no-${s.id}" onclick="setShabiki('${s.id}', false)"
-                    style="${noStyle}"
-                    title="Ondoka / Si Shabiki">
-                    ❌
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div class="price-tag">${price.toLocaleString()} TZS</div>
-          </div>
-      `;
-    }).join("");
-   
-          <div class="video-stage">
-            <span class="video-cat-pill">${s.category || "style"}</span>
-            <span style="position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,0.68); color:#FFB703; font-size:11px; font-weight:800; padding:4px 9px; border-radius:8px; pointer-events:none; border:1px solid rgba(255,183,3,0.45);">kivuruge.co.tz • Gophigo</span>
-            ${videoUrl
-              ? `<video src="${videoUrl}" controls loop muted playsinline preload="metadata"></video>`
-              : `<div style="height:100%;display:grid;place-items:center;color:#71717A;">Preview Processing</div>`}
-          </div>
-
-          <div class="style-card-footer">
-            <div class="royalty-stat">🔥 <strong>${copies}</strong> Remixes</div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              ${isAdminActive ? `
-                <button type="button" onclick="adminDeleteStyle('${s.id}', '${safeTitleJs}')"
-                  style="padding:9px 11px;border-radius:12px;border:1px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.18);color:#F87171;font-size:12px;font-weight:800;cursor:pointer;"
-                  title="Futa Video (Admin)">
-                  🗑️ Futa
-                </button>
-              ` : ""}
-
-              <div class="kvr-share-wrap" style="position:relative;display:inline-flex;align-items:center;">
-                <button type="button"
-                  onclick="toggleKvrShareMenu(event, '${s.id}')"
-                  style="padding:9px 11px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#FAFAFA;font-size:12px;font-weight:800;cursor:pointer;">
-                  📤 Share
-                </button>
-
-                <div id="kvr-share-${s.id}" class="kvr-share-dropdown"
-                  onclick="event.stopPropagation()"
-                  style="display:none;position:absolute;bottom:44px;right:0;z-index:30;flex-direction:column;gap:6px;min-width:168px;padding:8px;border-radius:14px;background:#14141B;border:1px solid rgba(255,255,255,0.14);box-shadow:0 14px 36px rgba(0,0,0,0.75);">
-                  <button type="button" onclick="shareKvrWhatsApp('${s.id}', '${safeTitleJs}', '${safeCatJs}')"
-                    style="padding:8px 10px;border-radius:10px;border:none;background:rgba(34,197,94,0.16);color:#4ADE80;font-size:12px;font-weight:700;text-align:left;cursor:pointer;">
-                    💬 WhatsApp
-                  </button>
-                  <button type="button" onclick="shareKvrFacebook('${s.id}', '${safeTitleJs}', '${safeCatJs}')"
-                    style="padding:8px 10px;border-radius:10px;border:none;background:rgba(59,130,246,0.16);color:#60A5FA;font-size:12px;font-weight:700;text-align:left;cursor:pointer;">
-                    📘 Facebook
-                  </button>
-                  <button type="button" onclick="shareKvrInstagram('${s.id}', '${safeTitleJs}', '${safeCatJs}')"
-                    style="padding:8px 10px;border-radius:10px;border:none;background:rgba(236,72,153,0.16);color:#F472B6;font-size:12px;font-weight:700;text-align:left;cursor:pointer;">
-                    📸 Instagram
-                  </button>
-                  <button type="button" onclick="copyKvrShareLink('${s.id}', '${safeTitleJs}', '${safeCatJs}')"
-                    style="padding:8px 10px;border-radius:10px;border:none;background:rgba(245,158,11,0.16);color:#FCD34D;font-size:12px;font-weight:700;text-align:left;cursor:pointer;">
-                    🔗 Copy Link
-                  </button>
-                </div>
-              </div>
-
-              <button class="use-style-btn" data-id="${s.id}" data-title="${safeTitleHtml}" data-price="${price}" onclick="openRemixModal(this.dataset.id, this.dataset.title, Number(this.dataset.price))">⚡ Nivuruge</button>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join("");
-    applyLanguage(getCurrentLang());
-  } catch (e) {
-    feed.innerHTML = `<div class="hero-card" style="text-align:center;">Connecting to Kivuruge edge...</div>`;
-  }
-}
 
 async function publishNewStyle() {
   if (!requireAuthOrOpenModal()) return;
