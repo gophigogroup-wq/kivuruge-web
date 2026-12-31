@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all"; 
 let currentFeedSource = "community"; 
-let chatPollTimer = null;   
+let chatPollTimer = null;    
 window.lastRemixUrl = "";  
   
 const BLOCKED_WORDS_JS = [
@@ -1120,7 +1120,7 @@ async function setShabiki(styleId, isShabiki) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      console.warn(formatApiError(data.detail, "Shabiki update failed"));
+      alert(formatApiError(data.detail, "Imeshindwa kusasisha Shabiki."));
       return;
     }
 
@@ -1134,42 +1134,12 @@ async function setShabiki(styleId, isShabiki) {
       noBtn.style.background = !isShabiki ? "#EF4444" : "rgba(239,68,68,0.12)";
       noBtn.style.color = !isShabiki ? "#FFFFFF" : "#F87171";
     }
+
+    updateUserHeader();
   } catch (e) {
-    console.warn("Shabiki network error:", e);
+    alert("Hitilafu ya mtandao wakati wa kuweka Shabiki.");
   }
 }
-
-const UI_TEXT = {
-  sw: {
-    brandSub: "Mtandao wa Vituko & Mitindo",
-    badge: "😂 MVURUGE RAFIKI • MATUKIO YA KITAA",
-    heroTitle: "Chagua Tukio. Weka Picha ya Rafiki. Mvuruge WhatsApp!",
-    heroDesc: "Huhitaji kamera ya studio — lete kituko tu! Chagua tukio rasmi la Kivuruge au pakia lako mwenyewe, badilisha sura kwa AI, na uwachekeshe wenzako papo hapo.",
-    challengeLabel: "🏆 Changamoto ya Wiki:",
-    challengeText: "\"Nani anacheza vibaya zaidi kwenye harusi huku akijifanya ndiye mwenye sherehe?\"",
-    uploadBtn: "+ Pakia Tukio Lako",
-    chatBtn: "💬 Live Lounge",
-    officialTab: "🎬 Matukio ya Kivuruge",
-    communityTab: "🔥 Ya Wanachama",
-    createDock: "+ Create",
-    useBtn: "⚡ Nivuruge"
-  },
-  en: {
-    brandSub: "AI Comedy & Style Network",
-    badge: "😂 ROAST A FRIEND • STREET COMEDY",
-    heroTitle: "Pick a Scene. Drop a Friend's Photo. Roast on WhatsApp!",
-    heroDesc: "No studio camera needed — just bring the vibe! Pick an official Kivuruge scene or upload your own, swap faces with AI, and make your crew laugh instantly.",
-    challengeLabel: "🏆 Weekly Challenge:",
-    challengeText: "\"Who dances worst at a wedding while acting like the host of the party?\"",
-    uploadBtn: "+ Upload Your Scene",
-    chatBtn: "💬 Live Lounge",
-    officialTab: "🎬 Kivuruge Official",
-    communityTab: "🔥 Community Feed",
-    createDock: "+ Create",
-    useBtn: "⚡ Remix Now"
-  }
-};
-
 function getCurrentLang() {
   return localStorage.getItem("kivuruge_lang") || "sw";
 }
