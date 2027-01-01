@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
+    :root { 
       --bg: #07070A;
       --surface: rgba(18, 18, 24, 0.85);
       --surface-solid: #121218;
@@ -1137,17 +1137,17 @@
       </div>
     </div>
   </div>
- <!-- Creator & Admin Reports Modal -->
+<!-- Creator & Admin Reports Modal -->
   <div id="reportsModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('reportsModal')">
     <div class="modal-sheet" style="max-width:560px;">
       <div class="modal-head">
-        <h3>📊 Ripoti za Kivuruge (Creator & Admin)</h3>
+        <h3>📊 Ripoti Zangu (Kivuruge)</h3>
         <button class="close-x" onclick="closeModal('reportsModal')">✕</button>
       </div>
 
       <div class="tab-row" style="margin-bottom:12px;max-width:100%;">
         <button id="tabCreatorReport" class="tab-btn active" onclick="switchReportRole('creator')">🎬 Ripoti ya Creator</button>
-        <button id="tabAdminReport" class="tab-btn" onclick="switchReportRole('admin')">🛡️ Ripoti ya Admin</button>
+        <button id="tabAdminReport" class="tab-btn" style="display:none;" onclick="switchReportRole('admin')">🛡️ Ripoti ya Admin</button>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
@@ -1174,6 +1174,3 @@
       <div id="reportOutputBox" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
-  <script src="/app.js"></script>
-</body>
-</html>
