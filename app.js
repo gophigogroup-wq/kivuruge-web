@@ -554,6 +554,7 @@ async function updateUserHeader() {
     }
   } catch (e) {}
 }
+
 async function loadStyles(category = currentCategory, source = currentFeedSource) {
   currentCategory = category;
   currentFeedSource = source;
@@ -590,7 +591,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
         </div>`;
       return;
     }
-const isAdminActive = Boolean(getAdminPassword());
+    const isAdminActive = Boolean(getAdminPassword());
 
     feed.innerHTML = styles.map(s => {
       const handle = s.creator_handle || "creator";
@@ -1140,9 +1141,11 @@ async function setShabiki(styleId, isShabiki) {
     alert("Hitilafu ya mtandao wakati wa kuweka Shabiki.");
   }
 }
+
 function getCurrentLang() {
   return localStorage.getItem("kivuruge_lang") || "sw";
 }
+
 const UI_TEXT = {
   sw: {
     brandSub: "Mtandao wa Vituko & Mitindo",
@@ -1173,6 +1176,7 @@ const UI_TEXT = {
     useBtn: "⚡ Remix Now"
   }
 };
+
 function applyLanguage(lang = getCurrentLang()) {
   const chosen = UI_TEXT[lang] ? lang : "sw";
   localStorage.setItem("kivuruge_lang", chosen);
@@ -1228,6 +1232,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   loadStyles(currentCategory, currentFeedSource);
 });
+
 function updateStudioSplitPreview() {
   const input = document.getElementById("stylePriceInput");
   const box = document.getElementById("studioSplitPreview");
@@ -1247,6 +1252,7 @@ function updateStudioSplitPreview() {
   const platformShare = raw - creatorShare;
   box.innerHTML = `Bei: <strong>${raw.toLocaleString()} TZS</strong> → Wewe (50%): <strong style="color:#4ADE80;">${creatorShare.toLocaleString()} TZS</strong> • Kivuruge (50%): <strong>${platformShare.toLocaleString()} TZS</strong>`;
 }
+
 let activeReportRole = "creator";
 let activeAdminReportMode = "overall";
 
@@ -1327,9 +1333,17 @@ async function fetchSelectedReport() {
 
       const s = data.summary || {};
       const c = data.creator || {};
+      const dFrom = data.from_date || data.range?.from_date || "Leo";
+      const dTo = data.to_date || data.range?.to_date || dFrom;
       if (statusEl) {
-        statusEl.textContent = `Kipindi: ${data.range?.from_date} hadi ${data.range?.to_date}`;
+        statusEl.textContent = `Kipindi: ${dFrom} hadi ${dTo}`;
       }
+
+      const creatorEarnings = Number(s.creator_earnings_tzs ?? s.royalties_tzs ?? 0);
+      const grossSales = Number(s.gross_sales_tzs ?? s.topups_tzs ?? 0);
+      const unlocksCount = Number(s.total_unlocks ?? 0);
+      const shabikiCount = Number(s.shabiki_count ?? 0);
+      const availableWithdraw = Number(c.available_for_withdraw_tzs ?? creatorEarnings);
 
       const rowsHtml = (data.content_breakdown || []).map(item => `
         <div style="background:#18181F;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -1343,10 +1357,10 @@ async function fetchSelectedReport() {
 
       outEl.innerHTML = `
         <div style="background:#18181F;border:1px solid rgba(245,158,11,0.3);border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
-          <div><div style="font-size:11px;color:#A1A1AA;">Mapato Yako (50%)</div><div style="font-size:16px;font-weight:800;color:#4ADE80;">${Number(s.creator_earnings_tzs || 0).toLocaleString()} TZS</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Mauzo Jumla</div><div style="font-size:16px;font-weight:800;color:#FCD34D;">${Number(s.gross_sales_tzs || 0).toLocaleString()} TZS</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Unlocks / Shabiki</div><div style="font-size:14px;font-weight:800;">${s.total_unlocks || 0} / ${s.shabiki_count || 0}</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Tayari Kutoa</div><div style="font-size:14px;font-weight:800;color:#FBBF24;">${Number(c.available_for_withdraw_tzs || 0).toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Mapato Yako (50%)</div><div style="font-size:16px;font-weight:800;color:#4ADE80;">${creatorEarnings.toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Mauzo Jumla</div><div style="font-size:16px;font-weight:800;color:#FCD34D;">${grossSales.toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Unlocks / Shabiki</div><div style="font-size:14px;font-weight:800;">${unlocksCount} / ${shabikiCount}</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Tayari Kutoa</div><div style="font-size:14px;font-weight:800;color:#FBBF24;">${availableWithdraw.toLocaleString()} TZS</div></div>
         </div>
         ${rowsHtml}
       `;
@@ -1373,16 +1387,18 @@ async function fetchSelectedReport() {
       return;
     }
 
+    const aFrom = data.from_date || data.range?.from_date || "Leo";
+    const aTo = data.to_date || data.range?.to_date || aFrom;
     if (statusEl) {
-      statusEl.textContent = `Admin (${activeAdminReportMode.toUpperCase()}): ${data.range?.from_date} hadi ${data.range?.to_date}`;
+      statusEl.textContent = `Admin (${activeAdminReportMode.toUpperCase()}): ${aFrom} hadi ${aTo}`;
     }
 
     if (activeAdminReportMode === "overall") {
-      const ov = data.overall || {};
+      const ov = data.overall || data.summary || {};
       outEl.innerHTML = `
         <div style="background:#18181F;border:1px solid rgba(245,158,11,0.3);border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
-          <div><div style="font-size:11px;color:#A1A1AA;">Kivuruge Share (50%)</div><div style="font-size:16px;font-weight:800;color:#4ADE80;">${Number(ov.total_platform_share_tzs || 0).toLocaleString()} TZS</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Creator Royalties (50%)</div><div style="font-size:16px;font-weight:800;color:#FCD34D;">${Number(ov.total_creator_share_tzs || 0).toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Kivuruge Share (50%)</div><div style="font-size:16px;font-weight:800;color:#4ADE80;">${Number(ov.total_platform_share_tzs ?? ov.total_platform_tzs ?? 0).toLocaleString()} TZS</div></div>
+          <div><div style="font-size:11px;color:#A1A1AA;">Creator Royalties (50%)</div><div style="font-size:16px;font-weight:800;color:#FCD34D;">${Number(ov.total_creator_share_tzs ?? ov.total_creator_tzs ?? 0).toLocaleString()} TZS</div></div>
           <div><div style="font-size:11px;color:#A1A1AA;">Jumla ya Top Ups</div><div style="font-size:14px;font-weight:800;">${Number(ov.total_topups_tzs || 0).toLocaleString()} TZS</div></div>
           <div><div style="font-size:11px;color:#A1A1AA;">Jumla ya Withdrawals</div><div style="font-size:14px;font-weight:800;color:#F87171;">${Number(ov.total_withdrawals_tzs || 0).toLocaleString()} TZS</div></div>
         </div>
