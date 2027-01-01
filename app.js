@@ -1,10 +1,10 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
-let currentCategory = "all"; 
-let currentFeedSource = "community";  
-let chatPollTimer = null;     
-window.lastRemixUrl = "";  
-  
+let currentCategory = "all";
+let currentFeedSource = "community";
+let chatPollTimer = null;
+window.lastRemixUrl = "";
+
 const BLOCKED_WORDS_JS = [
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
   "ngono", "uchi", "malaya", "kuma", "mboo", "mkundu", "tombana", "kusagana"
@@ -697,7 +697,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
     feed.innerHTML = `<div class="hero-card" style="text-align:center;">Connecting to Kivuruge edge...</div>`;
   }
 }
-    
+
 async function publishNewStyle() {
   if (!requireAuthOrOpenModal()) return;
   const token = getToken();
