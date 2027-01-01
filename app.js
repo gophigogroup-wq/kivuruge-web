@@ -1,7 +1,7 @@
 const API_BASE = "https://api.kivuruge.co.tz";
 const MIN_TOPUP_TZS = 500;
 const SHABIKI_CONSTANT_PRICE_TZS = 20;
-
+ 
 let authMode = "login";
 let currentCategory = "all";
 let currentFeedSource = "community";
@@ -429,9 +429,11 @@ function showShabikiCelebration(styleId, data = {}) {
 async function setShabiki(styleId, mode = "true") {
   if (!requireAuthOrOpenModal()) return;
   const token = getToken();
+  const isVipClick = String(mode).toLowerCase() === "vip";
 
   const countEl = document.getElementById(`shabiki-count-${styleId}`);
   const yesBtn = document.getElementById(`shabiki-yes-${styleId}`);
+  const vipBtn = document.getElementById(`shabiki-vip-${styleId}`);
 
   try {
     const fd = new FormData();
@@ -467,6 +469,15 @@ async function setShabiki(styleId, mode = "true") {
       yesBtn.style.color = "#09090B";
     }
 
+    if (vipBtn && isVipClick) {
+      vipBtn.style.background = "#F59E0B";
+      vipBtn.style.color = "#09090B";
+      vipBtn.style.transform = "scale(1.12)";
+      setTimeout(() => {
+        vipBtn.style.transform = "scale(1)";
+      }, 220);
+    }
+
     if (data.vip_fan) {
       const slot = document.getElementById(`vip-shabiki-${styleId}`);
       if (slot) {
@@ -480,7 +491,6 @@ async function setShabiki(styleId, mode = "true") {
     alert("Hitilafu ya mtandao wakati wa kuweka Shabiki.");
   }
 }
-
 function selectCategory(cat, btn) {
   document.querySelectorAll(".cat-chip").forEach(el => el.classList.remove("active"));
   if (btn) btn.classList.add("active");
