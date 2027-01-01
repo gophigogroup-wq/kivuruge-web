@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all"; 
 let currentFeedSource = "community";  
-let chatPollTimer = null;    
+let chatPollTimer = null;     
 window.lastRemixUrl = "";  
   
 const BLOCKED_WORDS_JS = [
@@ -1253,15 +1253,34 @@ let activeAdminReportMode = "overall";
 function openReportsModal() {
   if (!requireAuthOrOpenModal()) return;
   const savedAdminPw = getAdminPassword();
+  const isAdmin = Boolean(savedAdminPw);
+
+  const adminTab = document.getElementById("tabAdminReport");
+  if (adminTab) {
+    adminTab.style.display = isAdmin ? "" : "none";
+  }
+
+  if (!isAdmin && activeReportRole === "admin") {
+    activeReportRole = "creator";
+    document.getElementById("tabCreatorReport")?.classList.add("active");
+    document.getElementById("tabAdminReport")?.classList.remove("active");
+    const adminBox = document.getElementById("adminReportControls");
+    if (adminBox) adminBox.style.display = "none";
+  }
+
   const pwInput = document.getElementById("reportAdminPwInput");
   if (pwInput && savedAdminPw && !pwInput.value) {
     pwInput.value = savedAdminPw;
   }
+
   openModal("reportsModal");
   fetchSelectedReport();
 }
 
 function switchReportRole(role) {
+  if (role === "admin" && !getAdminPassword()) {
+    return;
+  }
   activeReportRole = role;
   document.getElementById("tabCreatorReport")?.classList.toggle("active", role === "creator");
   document.getElementById("tabAdminReport")?.classList.toggle("active", role === "admin");
