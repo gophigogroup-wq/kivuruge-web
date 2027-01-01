@@ -1136,14 +1136,12 @@ async function postRemixToFeed() {
     }
   }
 }
-
-async function setShabiki(styleId, isShabiki) {
+async function setShabiki(styleId, isShabiki = true) {
   if (!requireAuthOrOpenModal()) return;
   const token = getToken();
 
   const countEl = document.getElementById(`shabiki-count-${styleId}`);
   const yesBtn = document.getElementById(`shabiki-yes-${styleId}`);
-  const noBtn = document.getElementById(`shabiki-no-${styleId}`);
 
   try {
     const fd = new FormData();
@@ -1156,21 +1154,30 @@ async function setShabiki(styleId, isShabiki) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      const detailObj = (data && typeof data.detail === "object") ? data.detail : data;
+      if (detailObj && typeof detailObj.current_balance_tzs === "number") {
+        alert(
+          formatShortfallMessage(
+            detailObj.current_balance_tzs,
+            detailObj.required_tzs || SHABIKI_CONSTANT_PRICE_TZS
+          )
+        );
+        return;
+      }
       alert(formatApiError(data.detail, "Imeshindwa kusasisha Shabiki."));
       return;
     }
 
     if (countEl && typeof data.shabiki_count === "number") {
-      countEl.textContent = data.shabiki_count;
+      countEl.textContent = data.shabiki_count.toLocaleString();
     }
 
-    if (yesBtn && noBtn) {
-      yesBtn.style.background = isShabiki ? "#22C55E" : "rgba(34,197,94,0.12)";
-      yesBtn.style.color = isShabiki ? "#09090B" : "#4ADE80";
-      noBtn.style.background = !isShabiki ? "#EF4444" : "rgba(239,68,68,0.12)";
-      noBtn.style.color = !isShabiki ? "#FFFFFF" : "#F87171";
+    if (yesBtn) {
+      yesBtn.style.background = "#22C55E";
+      yesBtn.style.color = "#09090B";
     }
 
+    showShabikiCelebration(styleId, data);
     updateUserHeader();
   } catch (e) {
     alert("Hitilafu ya mtandao wakati wa kuweka Shabiki.");
@@ -1456,4 +1463,140 @@ async function fetchSelectedReport() {
   } catch (e) {
     if (statusEl) statusEl.textContent = "Hitilafu ya mtandao wakati wa kuvuta ripoti.";
   }
+}
+function playClapSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+
+    const now = ctx.currentTime;
+    const bursts = [0, 0.11, 0.22];
+
+    bursts.forEach((offset, idx) => {
+      const duration = idx === bursts.length - 1 ? 0.22 : 0.12;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        const env = Math.pow(1 - i / bufferSize, 2.2);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.frequency.setValueAtTime(1650 + idx * 140, now + offset);
+      bandpass.Q.setValueAtTime(1.1, now + offset);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.45, now + offset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + duration);
+
+      noise.connect(bandpass);
+      bandpass.connect(gain);
+      gain.connect(ctx.destination);
+
+      noise.start(now + offset);
+      noise.stop(now + offset + duration);
+    });
+  } catch (_) {}
+}
+
+function showShabikiCelebration(styleId, data = {}) {
+  const existing = document.getElementById("shabiki-celebration-toast");
+  if (existing) existing.remove();
+
+  const userName = (
+    data.fan_name ||
+    data.full_name ||
+    localStorage.getItem("kivuruge_user_name") ||
+    "Shabiki"
+  ).trim();
+  const regNo = (
+    data.registration_number ||
+    localStorage.getItem("kivuruge_reg_no") ||
+    ""
+  ).trim();
+  const avatarUrl = (
+    data.avatar_url ||
+    localStorage.getItem("kivuruge_avatar_url") ||
+    ""
+  ).trim();
+  const initials = userName.slice(0, 2).toUpperCase() || "KV";
+  const charged = Number(data.fee_charged_tzs ?? 0);
+  const subLine = charged > 0
+    ? `Amepiga makofi • ${charged.toLocaleString()} TZS${regNo ? ` • ${regNo}` : ""}`
+    : `Pass ya leo ipo hai • Makofi yanaendelea!${regNo ? ` • ${regNo}` : ""}`;
+
+  const toast = document.createElement("div");
+  toast.id = "shabiki-celebration-toast";
+  toast.style.cssText = [
+    "position:fixed",
+    "top:78px",
+    "left:50%",
+    "transform:translateX(-50%) scale(0.92)",
+    "z-index:99999",
+    "display:flex",
+    "align-items:center",
+    "gap:12px",
+    "padding:12px 16px",
+    "border-radius:20px",
+    "background:linear-gradient(135deg,rgba(24,24,32,0.97),rgba(42,24,10,0.96))",
+    "border:1px solid rgba(251,191,36,0.55)",
+    "box-shadow:0 20px 50px rgba(0,0,0,0.75)",
+    "color:#FAFAFA",
+    "max-width:calc(100% - 28px)",
+    "transition:transform 0.22s ease,opacity 0.25s ease",
+    "opacity:0"
+  ].join(";");
+
+  const avatarMarkup = avatarUrl
+    ? `<img src="${avatarUrl}" alt="${userName}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #FBBF24;" />`
+    : `<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FF3B30,#F59E0B);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;border:2px solid #FDE68A;">${initials}</div>`;
+
+  toast.innerHTML = `
+    <div style="position:relative;flex-shrink:0;">
+      ${avatarMarkup}
+      <span style="position:absolute;bottom:-4px;right:-4px;font-size:18px;">👏</span>
+    </div>
+    <div style="min-width:0;">
+      <div style="font-size:13.5px;font-weight:800;color:#FDE68A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+        👏 ${userName} ameshangilia!
+      </div>
+      <div style="font-size:11.5px;color:#E4E4E7;margin-top:2px;">
+        ${subLine}
+      </div>
+    </div>
+    <div style="font-size:20px;flex-shrink:0;">🔥</div>
+  `;
+
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => {
+    toast.style.opacity = "1";
+    toast.style.transform = "translateX(-50%) scale(1)";
+  });
+
+  const btnEl = document.getElementById(`shabiki-yes-${styleId}`);
+  if (btnEl) {
+    btnEl.style.transform = "scale(1.12)";
+    setTimeout(() => {
+      btnEl.style.transform = "scale(1)";
+    }, 220);
+  }
+
+  playClapSound();
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateX(-50%) scale(0.95)";
+    setTimeout(() => toast.remove(), 260);
+  }, 2400);
 }
