@@ -1,9 +1,11 @@
 const API_BASE = "https://api.kivuruge.co.tz";
+MIN_TOPUP_TZS = 500
+SHABIKI_CONSTANT_PRICE_TZS = 20
 let authMode = "login";
 let currentCategory = "all";
 let currentFeedSource = "community";
 let chatPollTimer = null; 
-window.lastRemixUrl = "";
+window.lastRemixUrl = ""; 
 
 const BLOCKED_WORDS_JS = [
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
@@ -229,10 +231,6 @@ async function topUpWallet() {
   if (msgEl) msgEl.textContent = `Weka kiasi kuanzia ${MIN_TOPUP_TZS.toLocaleString()} TZS.`;
   return;
 }
-  if (!amountTzs || amountTzs < 500) {
-    if (msgEl) msgEl.textContent = "Weka kiasi kuanzia 500 TZS.";
-    return;
-  }
   if (!phone) {
     if (msgEl) msgEl.textContent = "Weka namba ya simu (mf. 255712345678).";
     return;
@@ -668,11 +666,6 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
                     style="${yesStyle}"
                     title="Kuwa Shabiki">
                     ✅
-                  </button>
-                  <button type="button" id="shabiki-no-${s.id}" onclick="setShabiki('${s.id}', false)"
-                    style="${noStyle}"
-                    title="Ondoka / Si Shabiki">
-                    ❌
                   </button>
                 </div>
               </div>
