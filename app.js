@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 let authMode = "login";
 let currentCategory = "all";
 let currentFeedSource = "community";
-let chatPollTimer = null;
+let chatPollTimer = null; 
 window.lastRemixUrl = "";
 
 const BLOCKED_WORDS_JS = [
@@ -224,7 +224,11 @@ async function topUpWallet() {
   const amountTzs = Number(document.getElementById("topupCoinsInput")?.value || 0);
   const phone = (document.getElementById("topupPhoneInput")?.value || "").trim();
   const msgEl = document.getElementById("walletMsg");
-
+  
+  if (!amountTzs || amountTzs < MIN_TOPUP_TZS) {
+  if (msgEl) msgEl.textContent = `Weka kiasi kuanzia ${MIN_TOPUP_TZS.toLocaleString()} TZS.`;
+  return;
+}
   if (!amountTzs || amountTzs < 500) {
     if (msgEl) msgEl.textContent = "Weka kiasi kuanzia 500 TZS.";
     return;
@@ -252,6 +256,44 @@ async function topUpWallet() {
     }
   } catch (e) {
     if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
+  }
+}
+// Ndani ya mwitikio wa Shabiki (20 TZS mara zote):
+async function triggerShabiki(styleId) {
+  if (!requireAuthOrOpenModal()) return;
+  const token = getToken();
+  const countEl = document.getElementById(`shabiki-count-${styleId}`);
+
+  try {
+    const res = await fetch(`${API_BASE}/v1/styles/${styleId}/shabiki`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`
+      }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const detailObj = (data && typeof data.detail === "object") ? data.detail : data;
+      if (detailObj && typeof detailObj.current_balance_tzs === "number") {
+        alert(
+          formatShortfallMessage(
+            detailObj.current_balance_tzs,
+            detailObj.required_tzs || SHABIKI_CONSTANT_PRICE_TZS
+          )
+        );
+        return;
+      }
+      alert(formatApiError(data.detail, `Imeshindwa kuchakata Shabiki (${SHABIKI_CONSTANT_PRICE_TZS} TZS).`));
+      return;
+    }
+
+    if (countEl && typeof data.shabiki_count === "number") {
+      countEl.textContent = data.shabiki_count.toLocaleString();
+    }
+
+    updateUserHeader();
+  } catch (e) {
+    alert("Hitilafu ya mtandao wakati wa kuchakata Shabiki.");
   }
 }
 
