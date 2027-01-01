@@ -1,11 +1,12 @@
 const API_BASE = "https://api.kivuruge.co.tz";
-MIN_TOPUP_TZS = 500
-SHABIKI_CONSTANT_PRICE_TZS = 20
+const MIN_TOPUP_TZS = 500;
+const SHABIKI_CONSTANT_PRICE_TZS = 20;
+
 let authMode = "login";
 let currentCategory = "all";
 let currentFeedSource = "community";
-let chatPollTimer = null; 
-window.lastRemixUrl = ""; 
+let chatPollTimer = null;
+window.lastRemixUrl = "";
 
 const BLOCKED_WORDS_JS = [
   "porn", "xxx", "nsfw", "nude", "naked", "sex", "erotic", "hentai",
@@ -226,11 +227,11 @@ async function topUpWallet() {
   const amountTzs = Number(document.getElementById("topupCoinsInput")?.value || 0);
   const phone = (document.getElementById("topupPhoneInput")?.value || "").trim();
   const msgEl = document.getElementById("walletMsg");
-  
+
   if (!amountTzs || amountTzs < MIN_TOPUP_TZS) {
-  if (msgEl) msgEl.textContent = `Weka kiasi kuanzia ${MIN_TOPUP_TZS.toLocaleString()} TZS.`;
-  return;
-}
+    if (msgEl) msgEl.textContent = `Weka kiasi kuanzia ${MIN_TOPUP_TZS.toLocaleString()} TZS.`;
+    return;
+  }
   if (!phone) {
     if (msgEl) msgEl.textContent = "Weka namba ya simu (mf. 255712345678).";
     return;
@@ -256,18 +257,190 @@ async function topUpWallet() {
     if (msgEl) msgEl.textContent = "Hitilafu ya mtandao.";
   }
 }
-// Ndani ya mwitikio wa Shabiki (20 TZS mara zote):
-async function triggerShabiki(styleId) {
+
+function getVipBadgeLabel(points = 0) {
+  const pts = Number(points || 0);
+  if (pts >= 5) return "👑 VIP Shabiki";
+  if (pts >= 2) return "🔥 Shabiki Moto";
+  return "⭐ Shabiki";
+}
+
+function renderVipShabikiSlot(styleId, vipFan = null) {
+  if (!vipFan || !vipFan.name) {
+    return `<div id="vip-shabiki-${styleId}" style="position:absolute;bottom:12px;left:12px;z-index:6;display:none;"></div>`;
+  }
+
+  const name = String(vipFan.name).trim();
+  const initials = name.slice(0, 2).toUpperCase() || "KV";
+  const pts = Number(vipFan.points || 1);
+  const badge = vipFan.badge || getVipBadgeLabel(pts);
+  const avatarUrl = String(vipFan.avatar_url || "").trim();
+
+  const picHtml = avatarUrl
+    ? `<img src="${avatarUrl}" alt="${name}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #FBBF24;flex-shrink:0;" />`
+    : `<div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FF3B30,#F59E0B);display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;border:1.5px solid #FDE68A;flex-shrink:0;">${initials}</div>`;
+
+  return `
+    <div id="vip-shabiki-${styleId}" style="position:absolute;bottom:12px;left:12px;z-index:6;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(10,10,15,0.82);backdrop-filter:blur(10px);border:1px solid rgba(251,191,36,0.55);box-shadow:0 10px 24px rgba(0,0,0,0.65);max-width:78%;">
+      ${picHtml}
+      <div style="min-width:0;line-height:1.15;">
+        <div style="font-size:9.5px;font-weight:800;color:#FBBF24;white-space:nowrap;">${badge} • ${pts} pts</div>
+        <div style="font-size:11px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>
+      </div>
+    </div>
+  `;
+}
+
+function playClapSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+
+    const now = ctx.currentTime;
+    const bursts = [0, 0.11, 0.22];
+
+    bursts.forEach((offset, idx) => {
+      const duration = idx === bursts.length - 1 ? 0.22 : 0.12;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        const env = Math.pow(1 - i / bufferSize, 2.2);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.frequency.setValueAtTime(1650 + idx * 140, now + offset);
+      bandpass.Q.setValueAtTime(1.1, now + offset);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.45, now + offset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + duration);
+
+      noise.connect(bandpass);
+      bandpass.connect(gain);
+      gain.connect(ctx.destination);
+
+      noise.start(now + offset);
+      noise.stop(now + offset + duration);
+    });
+  } catch (_) {}
+}
+
+function showShabikiCelebration(styleId, data = {}) {
+  const existing = document.getElementById("shabiki-celebration-toast");
+  if (existing) existing.remove();
+
+  const fanLabel = (data.fan_name || "Tajiri Mp").trim();
+  const fanMessage = `${fanLabel} ni shabiki wako`;
+  const regNo = (
+    data.registration_number ||
+    localStorage.getItem("kivuruge_reg_no") ||
+    ""
+  ).trim();
+  const avatarUrl = (
+    data.avatar_url ||
+    localStorage.getItem("kivuruge_avatar_url") ||
+    ""
+  ).trim();
+  const initials = fanLabel.slice(0, 2).toUpperCase() || "TM";
+  const charged = Number(data.fee_charged_tzs ?? SHABIKI_CONSTANT_PRICE_TZS);
+  const vipPts = Number(data.vip_fan?.points || 0);
+
+  const subLine = [
+    charged > 0 ? `-${charged.toLocaleString()} TZS` : null,
+    vipPts > 0 ? `${vipPts} pts` : null,
+    regNo || null
+  ].filter(Boolean).join(" • ");
+
+  const toast = document.createElement("div");
+  toast.id = "shabiki-celebration-toast";
+  toast.style.cssText = [
+    "position:fixed",
+    "top:78px",
+    "left:50%",
+    "transform:translateX(-50%) scale(0.92)",
+    "z-index:99999",
+    "display:flex",
+    "align-items:center",
+    "gap:12px",
+    "padding:12px 16px",
+    "border-radius:20px",
+    "background:linear-gradient(135deg,rgba(24,24,32,0.97),rgba(42,24,10,0.96))",
+    "border:1px solid rgba(251,191,36,0.55)",
+    "box-shadow:0 20px 50px rgba(0,0,0,0.75)",
+    "color:#FAFAFA",
+    "max-width:calc(100% - 28px)",
+    "transition:transform 0.22s ease,opacity 0.25s ease",
+    "opacity:0"
+  ].join(";");
+
+  const avatarMarkup = avatarUrl
+    ? `<img src="${avatarUrl}" alt="${fanLabel}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #FBBF24;" />`
+    : `<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FF3B30,#F59E0B);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;border:2px solid #FDE68A;">${initials}</div>`;
+
+  toast.innerHTML = `
+    <div style="position:relative;flex-shrink:0;">
+      ${avatarMarkup}
+      <span style="position:absolute;bottom:-4px;right:-4px;font-size:18px;">👏</span>
+    </div>
+    <div style="min-width:0;">
+      <div style="font-size:13.5px;font-weight:800;color:#FDE68A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+        👏 ${fanMessage}
+      </div>
+      ${subLine ? `<div style="font-size:11.5px;color:#E4E4E7;margin-top:2px;">${subLine}</div>` : ""}
+    </div>
+    <div style="font-size:20px;flex-shrink:0;">👑</div>
+  `;
+
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => {
+    toast.style.opacity = "1";
+    toast.style.transform = "translateX(-50%) scale(1)";
+  });
+
+  const btnEl = document.getElementById(`shabiki-yes-${styleId}`);
+  if (btnEl) {
+    btnEl.style.transform = "scale(1.12)";
+    setTimeout(() => {
+      btnEl.style.transform = "scale(1)";
+    }, 220);
+  }
+
+  playClapSound();
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateX(-50%) scale(0.95)";
+    setTimeout(() => toast.remove(), 260);
+  }, 2400);
+}
+
+async function setShabiki(styleId, mode = "true") {
   if (!requireAuthOrOpenModal()) return;
   const token = getToken();
+
   const countEl = document.getElementById(`shabiki-count-${styleId}`);
+  const yesBtn = document.getElementById(`shabiki-yes-${styleId}`);
 
   try {
+    const fd = new FormData();
+    fd.append("is_shabiki", String(mode));
+
     const res = await fetch(`${API_BASE}/v1/styles/${styleId}/shabiki`, {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${token}`
-      }
+      headers: { "Authorization": `Bearer ${token}` },
+      body: fd
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -281,7 +454,7 @@ async function triggerShabiki(styleId) {
         );
         return;
       }
-      alert(formatApiError(data.detail, `Imeshindwa kuchakata Shabiki (${SHABIKI_CONSTANT_PRICE_TZS} TZS).`));
+      alert(formatApiError(data.detail, "Imeshindwa kusasisha Shabiki."));
       return;
     }
 
@@ -289,9 +462,22 @@ async function triggerShabiki(styleId) {
       countEl.textContent = data.shabiki_count.toLocaleString();
     }
 
+    if (yesBtn) {
+      yesBtn.style.background = "#22C55E";
+      yesBtn.style.color = "#09090B";
+    }
+
+    if (data.vip_fan) {
+      const slot = document.getElementById(`vip-shabiki-${styleId}`);
+      if (slot) {
+        slot.outerHTML = renderVipShabikiSlot(styleId, data.vip_fan);
+      }
+    }
+
+    showShabikiCelebration(styleId, data);
     updateUserHeader();
   } catch (e) {
-    alert("Hitilafu ya mtandao wakati wa kuchakata Shabiki.");
+    alert("Hitilafu ya mtandao wakati wa kuweka Shabiki.");
   }
 }
 
@@ -616,7 +802,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
 
     const res = await fetch(url);
     if (!res.ok) {
-      feed.innerHTML = `<div class="hero-card" style="text-align:center;">Could not load styles yet.</div>`;
+      feed.innerHTML = `<div class="hero-card" style="text-align:center;">Could not load styles yet (HTTP ${res.status}).</div>`;
       return;
     }
     const data = await res.json();
@@ -645,10 +831,8 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
       const isFan = Boolean(s.user_is_shabiki);
 
       const yesStyle = isFan
-        ? "padding:2px 7px;border-radius:8px;border:1px solid #22C55E;background:#22C55E;color:#09090B;font-size:11px;font-weight:800;cursor:pointer;"
-        : "padding:2px 7px;border-radius:8px;border:1px solid #22C55E;background:rgba(34,197,94,0.12);color:#4ADE80;font-size:11px;font-weight:800;cursor:pointer;";
-
-      const noStyle = "padding:2px 7px;border-radius:8px;border:1px solid #EF4444;background:rgba(239,68,68,0.12);color:#F87171;font-size:11px;font-weight:800;cursor:pointer;";
+        ? "padding:2px 8px;border-radius:8px;border:1px solid #22C55E;background:#22C55E;color:#09090B;font-size:11px;font-weight:800;cursor:pointer;transition:transform 0.15s ease;"
+        : "padding:2px 8px;border-radius:8px;border:1px solid #22C55E;background:rgba(34,197,94,0.12);color:#4ADE80;font-size:11px;font-weight:800;cursor:pointer;transition:transform 0.15s ease;";
 
       return `
         <article class="style-card">
@@ -658,14 +842,19 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
               <div>
                 <div class="style-title">${s.title}</div>
                 <div class="creator-sub">@${handle} • Founding Creator</div>
-                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
                   <span style="font-size:11px;color:#FCD34D;font-weight:700;">
                     Shabiki (<span id="shabiki-count-${s.id}">${s.shabiki_count || 0}</span>)
                   </span>
-                  <button type="button" id="shabiki-yes-${s.id}" onclick="setShabiki('${s.id}', true)"
+                  <button type="button" id="shabiki-yes-${s.id}" onclick="setShabiki('${s.id}', 'true')"
                     style="${yesStyle}"
-                    title="Kuwa Shabiki">
-                    ✅
+                    title="Kuwa Shabiki (${SHABIKI_CONSTANT_PRICE_TZS} TZS)">
+                    🔥 Shabiki
+                  </button>
+                  <button type="button" id="shabiki-vip-${s.id}" onclick="setShabiki('${s.id}', 'vip')"
+                    style="padding:2px 8px;border-radius:8px;border:1px solid #F59E0B;background:rgba(245,158,11,0.16);color:#FCD34D;font-size:11px;font-weight:800;cursor:pointer;transition:transform 0.15s ease;"
+                    title="Panda kuwa VIP Shabiki (${SHABIKI_CONSTANT_PRICE_TZS} TZS)">
+                    👑 VIP
                   </button>
                 </div>
               </div>
@@ -676,6 +865,7 @@ async function loadStyles(category = currentCategory, source = currentFeedSource
           <div class="video-stage">
             <span class="video-cat-pill">${s.category || "style"}</span>
             <span style="position:absolute; top:10px; right:10px; z-index:5; background:rgba(0,0,0,0.68); color:#FFB703; font-size:11px; font-weight:800; padding:4px 9px; border-radius:8px; pointer-events:none; border:1px solid rgba(255,183,3,0.45);">kivuruge.co.tz • Gophigo</span>
+            ${renderVipShabikiSlot(s.id, s.vip_fan)}
             ${videoUrl
               ? `<video src="${videoUrl}" controls loop muted playsinline preload="metadata"></video>`
               : `<div style="height:100%;display:grid;place-items:center;color:#71717A;">Preview Processing</div>`}
@@ -1104,499 +1294,4 @@ async function postRemixToFeed() {
 
   try {
     const fd = new FormData();
-    fd.append("style_id", activeRemixStyleId);
-    fd.append("remix_url", videoUrl);
-    fd.append("caption", caption);
-    fd.append("speed", activeRemixSpeed);
-    fd.append("vibe", activeRemixVibe);
-
-    const resp = await fetch(`${API_BASE}/v1/remixes/publish`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: fd,
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      throw new Error(formatApiError(data.detail, `Error ${resp.status}`));
-    }
-
-    if (statusEl) statusEl.textContent = "✅ Imeingia kwenye Feed! Inafungua...";
-    const capEl = document.getElementById("remixCaptionInput");
-    if (capEl) capEl.value = "";
-    setTimeout(() => {
-      closeRemixModal();
-      loadStyles(currentCategory, "community");
-    }, 900);
-  } catch (err) {
-    if (statusEl) statusEl.textContent = `❌ ${err.message}`;
-  } finally {
-    if (postBtn) {
-      postBtn.disabled = false;
-      postBtn.style.opacity = "1";
-    }
-  }
-}
-async function setShabiki(styleId, isShabiki = true) {
-  if (!requireAuthOrOpenModal()) return;
-  const token = getToken();
-
-  const countEl = document.getElementById(`shabiki-count-${styleId}`);
-  const yesBtn = document.getElementById(`shabiki-yes-${styleId}`);
-
-  try {
-    const fd = new FormData();
-    fd.append("is_shabiki", isShabiki ? "true" : "false");
-
-    const res = await fetch(`${API_BASE}/v1/styles/${styleId}/shabiki`, {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${token}` },
-      body: fd
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const detailObj = (data && typeof data.detail === "object") ? data.detail : data;
-      if (detailObj && typeof detailObj.current_balance_tzs === "number") {
-        alert(
-          formatShortfallMessage(
-            detailObj.current_balance_tzs,
-            detailObj.required_tzs || SHABIKI_CONSTANT_PRICE_TZS
-          )
-        );
-        return;
-      }
-      alert(formatApiError(data.detail, "Imeshindwa kusasisha Shabiki."));
-      return;
-    }
-
-    if (countEl && typeof data.shabiki_count === "number") {
-      countEl.textContent = data.shabiki_count.toLocaleString();
-    }
-
-    if (yesBtn) {
-      yesBtn.style.background = "#22C55E";
-      yesBtn.style.color = "#09090B";
-    }
-
-    showShabikiCelebration(styleId, data);
-    updateUserHeader();
-  } catch (e) {
-    alert("Hitilafu ya mtandao wakati wa kuweka Shabiki.");
-  }
-}
-
-function getCurrentLang() {
-  return localStorage.getItem("kivuruge_lang") || "sw";
-}
-
-const UI_TEXT = {
-  sw: {
-    brandSub: "Mtandao wa Vituko & Mitindo",
-    badge: "😂 MVURUGE RAFIKI • MATUKIO YA KITAA",
-    heroTitle: "Chagua Tukio. Weka Picha ya Rafiki. Mvuruge WhatsApp!",
-    heroDesc: "Huhitaji kamera ya studio — lete kituko tu! Chagua tukio rasmi la Kivuruge au pakia lako mwenyewe, badilisha sura kwa AI, na uwachekeshe wenzako papo hapo.",
-    challengeLabel: "🏆 Changamoto ya Wiki:",
-    challengeText: "\"Nani anacheza vibaya zaidi kwenye harusi huku akijifanya ndiye mwenye sherehe?\"",
-    uploadBtn: "+ Pakia Tukio Lako",
-    chatBtn: "💬 Live Lounge",
-    officialTab: "🎬 Matukio ya Kivuruge",
-    communityTab: "🔥 Ya Wanachama",
-    createDock: "+ Create",
-    useBtn: "⚡ Nivuruge"
-  },
-  en: {
-    brandSub: "AI Comedy & Style Network",
-    badge: "😂 ROAST A FRIEND • STREET COMEDY",
-    heroTitle: "Pick a Scene. Drop a Friend's Photo. Roast on WhatsApp!",
-    heroDesc: "No studio camera needed — just bring the vibe! Pick an official Kivuruge scene or upload your own, swap faces with AI, and make your crew laugh instantly.",
-    challengeLabel: "🏆 Weekly Challenge:",
-    challengeText: "\"Who dances worst at a wedding while acting like the host of the party?\"",
-    uploadBtn: "+ Upload Your Scene",
-    chatBtn: "💬 Live Lounge",
-    officialTab: "🎬 Kivuruge Official",
-    communityTab: "🔥 Community Feed",
-    createDock: "+ Create",
-    useBtn: "⚡ Remix Now"
-  }
-};
-
-function applyLanguage(lang = getCurrentLang()) {
-  const chosen = UI_TEXT[lang] ? lang : "sw";
-  localStorage.setItem("kivuruge_lang", chosen);
-  document.documentElement.setAttribute("lang", chosen);
-  const t = UI_TEXT[chosen];
-
-  const brandTitleEl = document.querySelector(".brand-title");
-  if (brandTitleEl) brandTitleEl.textContent = "KIVURUGE";
-
-  const brandSubEl = document.querySelector(".brand-sub");
-  if (brandSubEl && t.brandSub) brandSubEl.textContent = t.brandSub;
-
-  const badgeEl = document.querySelector(".hero-badge");
-  const titleEl = document.querySelector(".hero-title");
-  const descEl = document.querySelector(".hero-desc");
-  const chalLabelEl = document.querySelector(".challenge-banner strong");
-  const chalTextEl = document.querySelector(".challenge-banner span");
-  const uploadBtnEl = document.querySelector(".hero-cta-row .btn-primary");
-  const chatBtnEl = document.querySelector(".hero-cta-row .btn-glass");
-  const offTabEl = document.getElementById("tabOfficialFeed");
-  const comTabEl = document.getElementById("tabCommunityFeed");
-  const createDockEl = document.querySelector(".dock-create");
-  const langBtn = document.getElementById("langToggleBtn");
-
-  if (badgeEl) badgeEl.textContent = t.badge;
-  if (titleEl) titleEl.textContent = t.heroTitle;
-  if (descEl) descEl.textContent = t.heroDesc;
-  if (chalLabelEl) chalLabelEl.textContent = t.challengeLabel;
-  if (chalTextEl) chalTextEl.textContent = t.challengeText;
-  if (uploadBtnEl) uploadBtnEl.textContent = t.uploadBtn;
-  if (chatBtnEl) chatBtnEl.textContent = t.chatBtn;
-  if (offTabEl) offTabEl.textContent = t.officialTab;
-  if (comTabEl) comTabEl.textContent = t.communityTab;
-  if (createDockEl) createDockEl.textContent = t.createDock;
-  if (langBtn) langBtn.textContent = chosen === "sw" ? "🌍 SW | EN" : "🌍 EN | SW";
-
-  document.querySelectorAll(".use-style-btn").forEach(btn => {
-    btn.textContent = t.useBtn;
-  });
-}
-
-function toggleLanguage() {
-  const next = getCurrentLang() === "sw" ? "en" : "sw";
-  applyLanguage(next);
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  applyLanguage(getCurrentLang());
-  if (!getToken()) {
-    openModal("authModal");
-  } else {
-    updateUserHeader();
-  }
-  loadStyles(currentCategory, currentFeedSource);
-});
-
-function updateStudioSplitPreview() {
-  const input = document.getElementById("stylePriceInput");
-  const box = document.getElementById("studioSplitPreview");
-  if (!input || !box) return;
-
-  const raw = Number(input.value || 0);
-  if (raw === 0) {
-    box.innerHTML = `Maudhui ya Bure (<strong>0 TZS</strong>) → Wewe: <strong>0 TZS</strong> • Kivuruge: <strong>0 TZS</strong>`;
-    return;
-  }
-  if (raw < 500 || raw > 20000) {
-    box.innerHTML = `<span style="color:#F87171;">⚠️ Bei ya creator lazima iwe kati ya <strong>500 TZS</strong> na <strong>20,000 TZS</strong> (au 0 TZS kwa bure).</span>`;
-    return;
-  }
-
-  const creatorShare = Math.floor(raw / 2);
-  const platformShare = raw - creatorShare;
-  box.innerHTML = `Bei: <strong>${raw.toLocaleString()} TZS</strong> → Wewe (50%): <strong style="color:#4ADE80;">${creatorShare.toLocaleString()} TZS</strong> • Kivuruge (50%): <strong>${platformShare.toLocaleString()} TZS</strong>`;
-}
-
-let activeReportRole = "creator";
-let activeAdminReportMode = "overall";
-
-function openReportsModal() {
-  if (!requireAuthOrOpenModal()) return;
-  const savedAdminPw = getAdminPassword();
-  const isAdmin = Boolean(savedAdminPw);
-
-  const adminTab = document.getElementById("tabAdminReport");
-  if (adminTab) {
-    adminTab.style.display = isAdmin ? "" : "none";
-  }
-
-  if (!isAdmin && activeReportRole === "admin") {
-    activeReportRole = "creator";
-    document.getElementById("tabCreatorReport")?.classList.add("active");
-    document.getElementById("tabAdminReport")?.classList.remove("active");
-    const adminBox = document.getElementById("adminReportControls");
-    if (adminBox) adminBox.style.display = "none";
-  }
-
-  const pwInput = document.getElementById("reportAdminPwInput");
-  if (pwInput && savedAdminPw && !pwInput.value) {
-    pwInput.value = savedAdminPw;
-  }
-
-  openModal("reportsModal");
-  fetchSelectedReport();
-}
-
-function switchReportRole(role) {
-  if (role === "admin" && !getAdminPassword()) {
-    return;
-  }
-  activeReportRole = role;
-  document.getElementById("tabCreatorReport")?.classList.toggle("active", role === "creator");
-  document.getElementById("tabAdminReport")?.classList.toggle("active", role === "admin");
-  const adminBox = document.getElementById("adminReportControls");
-  if (adminBox) adminBox.style.display = role === "admin" ? "block" : "none";
-  fetchSelectedReport();
-}
-
-function setAdminReportMode(mode, btn) {
-  activeAdminReportMode = mode;
-  document.getElementById("btnAdminOverall")?.classList.toggle("active", mode === "overall");
-  document.getElementById("btnAdminDetailed")?.classList.toggle("active", mode === "detailed");
-  if (btn) btn.classList.add("active");
-  fetchSelectedReport();
-}
-
-async function fetchSelectedReport() {
-  const token = getToken();
-  const statusEl = document.getElementById("reportStatusMsg");
-  const outEl = document.getElementById("reportOutputBox");
-  if (!outEl) return;
-
-  const period = document.getElementById("reportPeriodSelect")?.value || "day";
-  const fromDate = (document.getElementById("reportFromDate")?.value || "").trim();
-  const toDate = (document.getElementById("reportToDate")?.value || "").trim();
-
-  const params = new URLSearchParams({ period });
-  if (fromDate) params.set("from_date", fromDate);
-  if (toDate) params.set("to_date", toDate);
-
-  if (statusEl) statusEl.textContent = "Inavuta ripoti...";
-  outEl.innerHTML = "";
-
-  try {
-    if (activeReportRole === "creator") {
-      const res = await fetch(`${API_BASE}/v1/reports/creator?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (statusEl) statusEl.textContent = formatApiError(data.detail, "Imeshindwa kuvuta ripoti ya creator.");
-        return;
-      }
-
-      const s = data.summary || {};
-      const c = data.creator || {};
-      const dFrom = data.from_date || data.range?.from_date || "Leo";
-      const dTo = data.to_date || data.range?.to_date || dFrom;
-      if (statusEl) {
-        statusEl.textContent = `Kipindi: ${dFrom} hadi ${dTo}`;
-      }
-
-      const creatorEarnings = Number(s.creator_earnings_tzs ?? s.royalties_tzs ?? 0);
-      const grossSales = Number(s.gross_sales_tzs ?? s.topups_tzs ?? 0);
-      const unlocksCount = Number(s.total_unlocks ?? 0);
-      const shabikiCount = Number(s.shabiki_count ?? 0);
-      const availableWithdraw = Number(c.available_for_withdraw_tzs ?? creatorEarnings);
-
-      const rowsHtml = (data.content_breakdown || []).map(item => `
-        <div style="background:#18181F;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div>
-            <div style="font-size:13px;font-weight:700;color:#fff;">${item.title}</div>
-            <div style="font-size:11px;color:#A1A1AA;">Bei: ${Number(item.coin_price || 0).toLocaleString()} TZS • Unlocks: ${item.unlocks || 0}</div>
-          </div>
-          <div style="font-size:13px;font-weight:800;color:#4ADE80;">+${Number(item.earned_tzs || 0).toLocaleString()} TZS</div>
-        </div>
-      `).join("") || `<div style="font-size:12px;color:#A1A1AA;text-align:center;padding:10px;">Hakuna mauzo kwenye kipindi hiki.</div>`;
-
-      outEl.innerHTML = `
-        <div style="background:#18181F;border:1px solid rgba(245,158,11,0.3);border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
-          <div><div style="font-size:11px;color:#A1A1AA;">Mapato Yako (50%)</div><div style="font-size:16px;font-weight:800;color:#4ADE80;">${creatorEarnings.toLocaleString()} TZS</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Mauzo Jumla</div><div style="font-size:16px;font-weight:800;color:#FCD34D;">${grossSales.toLocaleString()} TZS</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Unlocks / Shabiki</div><div style="font-size:14px;font-weight:800;">${unlocksCount} / ${shabikiCount}</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Tayari Kutoa</div><div style="font-size:14px;font-weight:800;color:#FBBF24;">${availableWithdraw.toLocaleString()} TZS</div></div>
-        </div>
-        ${rowsHtml}
-      `;
-      return;
-    }
-
-    const adminPw = (document.getElementById("reportAdminPwInput")?.value || getAdminPassword() || "").trim();
-    if (!adminPw) {
-      if (statusEl) statusEl.textContent = "Weka Admin Password kwanza ili kuvuta ripoti ya Admin.";
-      return;
-    }
-    sessionStorage.setItem("kivuruge_admin_pw", adminPw);
-
-    const endpoint = activeAdminReportMode === "detailed"
-      ? `${API_BASE}/v1/reports/admin/detailed?${params.toString()}`
-      : `${API_BASE}/v1/reports/admin/overall?${params.toString()}`;
-
-    const res = await fetch(endpoint, {
-      headers: { "X-Admin-Password": adminPw },
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      if (statusEl) statusEl.textContent = formatApiError(data.detail, "Imeshindwa kuvuta ripoti ya Admin.");
-      return;
-    }
-
-    const aFrom = data.from_date || data.range?.from_date || "Leo";
-    const aTo = data.to_date || data.range?.to_date || aFrom;
-    if (statusEl) {
-      statusEl.textContent = `Admin (${activeAdminReportMode.toUpperCase()}): ${aFrom} hadi ${aTo}`;
-    }
-
-    if (activeAdminReportMode === "overall") {
-      const ov = data.overall || data.summary || {};
-      outEl.innerHTML = `
-        <div style="background:#18181F;border:1px solid rgba(245,158,11,0.3);border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
-          <div><div style="font-size:11px;color:#A1A1AA;">Kivuruge Share (50%)</div><div style="font-size:16px;font-weight:800;color:#4ADE80;">${Number(ov.total_platform_share_tzs ?? ov.total_platform_tzs ?? 0).toLocaleString()} TZS</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Creator Royalties (50%)</div><div style="font-size:16px;font-weight:800;color:#FCD34D;">${Number(ov.total_creator_share_tzs ?? ov.total_creator_tzs ?? 0).toLocaleString()} TZS</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Jumla ya Top Ups</div><div style="font-size:14px;font-weight:800;">${Number(ov.total_topups_tzs || 0).toLocaleString()} TZS</div></div>
-          <div><div style="font-size:11px;color:#A1A1AA;">Jumla ya Withdrawals</div><div style="font-size:14px;font-weight:800;color:#F87171;">${Number(ov.total_withdrawals_tzs || 0).toLocaleString()} TZS</div></div>
-        </div>
-      `;
-    } else {
-      const txList = data.transactions || [];
-      outEl.innerHTML = txList.length
-        ? txList.map(tx => `
-            <div style="background:#18181F;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 12px;font-size:12px;">
-              <div style="display:flex;justify-content:space-between;font-weight:800;color:#FCD34D;">
-                <span>${tx.registration_number || tx.handle || "User"} • ${tx.eat_date || ""}</span>
-                <span>${Number(tx.amount_tzs || 0).toLocaleString()} TZS</span>
-              </div>
-              <div style="color:#E4E4E7;margin-top:3px;">${tx.description || tx.bucket}</div>
-              <div style="color:#A1A1AA;font-size:11px;margin-top:2px;">Ref: ${tx.reference_code || "-"} • Creator: ${Number(tx.creator_tzs || 0).toLocaleString()} | Platform: ${Number(tx.platform_tzs || 0).toLocaleString()}</div>
-            </div>
-          `).join("")
-        : `<div style="font-size:12px;color:#A1A1AA;text-align:center;padding:10px;">Hakuna miamala ya kina kwenye kipindi hiki.</div>`;
-    }
-  } catch (e) {
-    if (statusEl) statusEl.textContent = "Hitilafu ya mtandao wakati wa kuvuta ripoti.";
-  }
-}
-function playClapSound() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    if (ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
-    }
-
-    const now = ctx.currentTime;
-    const bursts = [0, 0.11, 0.22];
-
-    bursts.forEach((offset, idx) => {
-      const duration = idx === bursts.length - 1 ? 0.22 : 0.12;
-      const bufferSize = Math.floor(ctx.sampleRate * duration);
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-
-      for (let i = 0; i < bufferSize; i++) {
-        const env = Math.pow(1 - i / bufferSize, 2.2);
-        data[i] = (Math.random() * 2 - 1) * env;
-      }
-
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const bandpass = ctx.createBiquadFilter();
-      bandpass.type = "bandpass";
-      bandpass.frequency.setValueAtTime(1650 + idx * 140, now + offset);
-      bandpass.Q.setValueAtTime(1.1, now + offset);
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.001, now + offset);
-      gain.gain.exponentialRampToValueAtTime(0.45, now + offset + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + duration);
-
-      noise.connect(bandpass);
-      bandpass.connect(gain);
-      gain.connect(ctx.destination);
-
-      noise.start(now + offset);
-      noise.stop(now + offset + duration);
-    });
-  } catch (_) {}
-}
-
-function showShabikiCelebration(styleId, data = {}) {
-  const existing = document.getElementById("shabiki-celebration-toast");
-  if (existing) existing.remove();
-
-  const userName = (
-    data.fan_name ||
-    data.full_name ||
-    localStorage.getItem("kivuruge_user_name") ||
-    "Shabiki"
-  ).trim();
-  const regNo = (
-    data.registration_number ||
-    localStorage.getItem("kivuruge_reg_no") ||
-    ""
-  ).trim();
-  const avatarUrl = (
-    data.avatar_url ||
-    localStorage.getItem("kivuruge_avatar_url") ||
-    ""
-  ).trim();
-  const initials = userName.slice(0, 2).toUpperCase() || "KV";
-  const charged = Number(data.fee_charged_tzs ?? 0);
-  const subLine = charged > 0
-    ? `Amepiga makofi • ${charged.toLocaleString()} TZS${regNo ? ` • ${regNo}` : ""}`
-    : `Pass ya leo ipo hai • Makofi yanaendelea!${regNo ? ` • ${regNo}` : ""}`;
-
-  const toast = document.createElement("div");
-  toast.id = "shabiki-celebration-toast";
-  toast.style.cssText = [
-    "position:fixed",
-    "top:78px",
-    "left:50%",
-    "transform:translateX(-50%) scale(0.92)",
-    "z-index:99999",
-    "display:flex",
-    "align-items:center",
-    "gap:12px",
-    "padding:12px 16px",
-    "border-radius:20px",
-    "background:linear-gradient(135deg,rgba(24,24,32,0.97),rgba(42,24,10,0.96))",
-    "border:1px solid rgba(251,191,36,0.55)",
-    "box-shadow:0 20px 50px rgba(0,0,0,0.75)",
-    "color:#FAFAFA",
-    "max-width:calc(100% - 28px)",
-    "transition:transform 0.22s ease,opacity 0.25s ease",
-    "opacity:0"
-  ].join(";");
-
-  const avatarMarkup = avatarUrl
-    ? `<img src="${avatarUrl}" alt="${userName}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #FBBF24;" />`
-    : `<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FF3B30,#F59E0B);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;border:2px solid #FDE68A;">${initials}</div>`;
-
-  toast.innerHTML = `
-    <div style="position:relative;flex-shrink:0;">
-      ${avatarMarkup}
-      <span style="position:absolute;bottom:-4px;right:-4px;font-size:18px;">👏</span>
-    </div>
-    <div style="min-width:0;">
-      <div style="font-size:13.5px;font-weight:800;color:#FDE68A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-        👏 ${userName} ameshangilia!
-      </div>
-      <div style="font-size:11.5px;color:#E4E4E7;margin-top:2px;">
-        ${subLine}
-      </div>
-    </div>
-    <div style="font-size:20px;flex-shrink:0;">🔥</div>
-  `;
-
-  document.body.appendChild(toast);
-  requestAnimationFrame(() => {
-    toast.style.opacity = "1";
-    toast.style.transform = "translateX(-50%) scale(1)";
-  });
-
-  const btnEl = document.getElementById(`shabiki-yes-${styleId}`);
-  if (btnEl) {
-    btnEl.style.transform = "scale(1.12)";
-    setTimeout(() => {
-      btnEl.style.transform = "scale(1)";
-    }, 220);
-  }
-
-  playClapSound();
-
-  setTimeout(() => {
-    toast.style.opacity = "0";
-    toast.style.transform = "translateX(-50%) scale(0.95)";
-    setTimeout(() => toast.remove(), 260);
-  }, 2400);
-}
+    fd.append("style
