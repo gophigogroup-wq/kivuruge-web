@@ -2,7 +2,7 @@ const API_BASE = "https://api.kivuruge.co.tz";
 const MIN_TOPUP_TZS = 500;
 const SHABIKI_CONSTANT_PRICE_TZS = 20;
  
-let authMode = "login";
+let authMode = "login"; 
 let currentCategory = "all";
 let currentFeedSource = "community";
 let chatPollTimer = null;
@@ -439,6 +439,18 @@ async function setShabiki(styleId, mode = "true") {
     const fd = new FormData();
     fd.append("is_shabiki", String(mode));
 
+    const res = await fetch(`${API_BASE}/v1/styles/${styleId}/shabiki`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}` },
+      body: fd
+    });
+
+    if (res.status === 401) {
+      openModal("authModal");
+      return;
+    }
+
+    const data = await res.json().catch(() => ({}));
     const res = await fetch(`${API_BASE}/v1/styles/${styleId}/shabiki`, {
       method: "POST",
       headers: { "Authorization": `Bearer ${token}` },
