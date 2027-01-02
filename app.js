@@ -4,7 +4,7 @@ const SHABIKI_CONSTANT_PRICE_TZS = 20;
  
 let authMode = "login"; 
 let currentCategory = "all";
-let currentFeedSource = "community";
+let currentFeedSource = "community"; 
 let chatPollTimer = null;
 window.lastRemixUrl = "";
 
@@ -445,6 +445,62 @@ async function setShabiki(styleId, mode = "true") {
       body: fd
     });
 
+    if (res.status === 401) {
+      localStorage.removeItem("kivuruge_token");
+      localStorage.removeItem("token");
+      openModal("authModal");
+      const msgEl = document.getElementById("authMsg");
+      if (msgEl) msgEl.textContent = "Tafadhali ingia tena ili kuendelea kushabikia.";
+      return;
+    }
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const detailObj = (data && typeof data.detail === "object") ? data.detail : data;
+      if (detailObj && typeof detailObj.current_balance_tzs === "number") {
+        alert(
+          formatShortfallMessage(
+            detailObj.current_balance_tzs,
+            detailObj.required_tzs || SHABIKI_CONSTANT_PRICE_TZS
+          )
+        );
+        return;
+      }
+      alert(formatApiError(data.detail, "Imeshindwa kusasisha Shabiki."));
+      return;
+    }
+
+    if (countEl && typeof data.shabiki_count === "number") {
+      countEl.textContent = data.shabiki_count.toLocaleString();
+    }
+
+    if (yesBtn) {
+      yesBtn.style.background = "#22C55E";
+      yesBtn.style.color = "#09090B";
+    }
+
+    if (vipBtn && isVipClick) {
+      vipBtn.style.background = "#F59E0B";
+      vipBtn.style.color = "#09090B";
+      vipBtn.style.transform = "scale(1.12)";
+      setTimeout(() => {
+        vipBtn.style.transform = "scale(1)";
+      }, 220);
+    }
+
+    if (data.vip_fan) {
+      const slot = document.getElementById(`vip-shabiki-${styleId}`);
+      if (slot) {
+        slot.outerHTML = renderVipShabikiSlot(styleId, data.vip_fan);
+      }
+    }
+
+    showShabikiCelebration(styleId, data);
+    updateUserHeader();
+  } catch (e) {
+    alert("Hitilafu ya mtandao wakati wa kuweka Shabiki.");
+  }
+}
     if (res.status === 401) {
       openModal("authModal");
       return;
