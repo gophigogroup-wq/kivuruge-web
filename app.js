@@ -5,7 +5,7 @@ const SHABIKI_CONSTANT_PRICE_TZS = 20;
 let authMode = "login"; 
 let currentCategory = "all";
 let currentFeedSource = "community"; 
-let chatPollTimer = null;
+let chatPollTimer = null; 
 window.lastRemixUrl = "";
 
 const BLOCKED_WORDS_JS = [
@@ -501,64 +501,7 @@ async function setShabiki(styleId, mode = "true") {
     alert("Hitilafu ya mtandao wakati wa kuweka Shabiki.");
   }
 }
-    if (res.status === 401) {
-      openModal("authModal");
-      return;
-    }
 
-    const data = await res.json().catch(() => ({}));
-    const res = await fetch(`${API_BASE}/v1/styles/${styleId}/shabiki`, {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${token}` },
-      body: fd
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const detailObj = (data && typeof data.detail === "object") ? data.detail : data;
-      if (detailObj && typeof detailObj.current_balance_tzs === "number") {
-        alert(
-          formatShortfallMessage(
-            detailObj.current_balance_tzs,
-            detailObj.required_tzs || SHABIKI_CONSTANT_PRICE_TZS
-          )
-        );
-        return;
-      }
-      alert(formatApiError(data.detail, "Imeshindwa kusasisha Shabiki."));
-      return;
-    }
-
-    if (countEl && typeof data.shabiki_count === "number") {
-      countEl.textContent = data.shabiki_count.toLocaleString();
-    }
-
-    if (yesBtn) {
-      yesBtn.style.background = "#22C55E";
-      yesBtn.style.color = "#09090B";
-    }
-
-    if (vipBtn && isVipClick) {
-      vipBtn.style.background = "#F59E0B";
-      vipBtn.style.color = "#09090B";
-      vipBtn.style.transform = "scale(1.12)";
-      setTimeout(() => {
-        vipBtn.style.transform = "scale(1)";
-      }, 220);
-    }
-
-    if (data.vip_fan) {
-      const slot = document.getElementById(`vip-shabiki-${styleId}`);
-      if (slot) {
-        slot.outerHTML = renderVipShabikiSlot(styleId, data.vip_fan);
-      }
-    }
-
-    showShabikiCelebration(styleId, data);
-    updateUserHeader();
-  } catch (e) {
-    alert("Hitilafu ya mtandao wakati wa kuweka Shabiki.");
-  }
-}
 function selectCategory(cat, btn) {
   document.querySelectorAll(".cat-chip").forEach(el => el.classList.remove("active"));
   if (btn) btn.classList.add("active");
